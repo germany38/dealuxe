@@ -77,8 +77,7 @@ def main():
     h = re.sub(r'<meta name="description" content="Search and filter [^"]*">', f'<meta name="description" content="Search and filter {products:,} products.">', h, count=1)
     h = re.sub(r'data-result-count(?: data-catalog-total="[^"]*")?>[^<]*<',
                f'data-result-count data-catalog-total="{products:,}">{products:,} products · New arrivals first<', h, count=1)
-    summary = (f'<p class="muted" data-index-summary>{products:,} products and {articles:,} articles in total · '
-               f'all indexable on Google and Bing via our sitemaps.</p>')
+    summary = (f'<p class="muted" data-index-summary>{products:,} products and {articles:,} articles in total.</p>')
     if 'data-index-summary' in h:
         h = re.sub(r'<p class="muted" data-index-summary>.*?</p>', summary, h, count=1)
     else:
@@ -89,16 +88,8 @@ def main():
     h = open(p, encoding='utf-8').read()
     h = re.sub(r"var CATALOG_TOTAL = '[^']*';", f"var CATALOG_TOTAL = '{k_label}';", h, count=1)
     open(p, 'w', encoding='utf-8').write(h)
-    # The shared script refreshes the header search label at runtime, but the
-    # static markup on every page should carry the same "###k+" product count.
-    search_re = re.compile(r'placeholder="Search [\d,]+k?\+? products')
-    for path in Path('.').rglob('*.html'):
-        if path.parts[0].startswith('.'):
-            continue
-        h = path.read_text(encoding='utf-8')
-        h2 = search_re.sub(f'placeholder="Search {k_label} products', h)
-        if h2 != h:
-            path.write_text(h2, encoding='utf-8')
+    # The shared script fills the header search label at runtime from CATALOG_TOTAL, so the
+    # static markup on individual pages is left alone (rewriting every page cluttered the diff).
     print(f'{products:,} products, {nb:,} brands, {articles:,} articles')
 
 
