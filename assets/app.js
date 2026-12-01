@@ -312,7 +312,7 @@ pintrk('page');
   // ---- Shop: client-side search over the static product index ----
   var productsPromise, awinProductsPromise;
   // Kept in sync with the catalogue by scripts/update-counts.py.
-  var CATALOG_TOTAL = '370k+';
+  var CATALOG_TOTAL = '393k+';
   $$('.header-search input[name=q]').forEach(function (input) { input.placeholder = 'Search ' + CATALOG_TOTAL + ' products'; });
   function readProductList(url) {
     return fetch(url).then(function (r) {
@@ -969,6 +969,54 @@ pintrk('page');
     var box = document.createElement('aside');
     box.className = 'dx-appsumo-side dx-appsumo-site';
     box.setAttribute('aria-label', 'AppSumo creator program');
+    box.appendChild(card);
+    var anchor = document.querySelector('.partner-strip');
+    if (anchor) anchor.insertAdjacentElement('afterend', box);
+    else (document.querySelector('main') || document.body).appendChild(box);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+})();
+
+// Hero Wars promotion — a free-to-play fantasy RPG with a new-player reward for completing
+// three quick tasks. Shown on every page: pinned to the top of whichever sponsored sidebar
+// the page has, and dropped in below the partner strip on pages without one. Loaded from the
+// shared script so it runs whether a page is answered by Netlify or by Cloudflare Pages.
+(function () {
+  'use strict';
+  var LINK = 'https://www.awin1.com/cread.php?awinmid=129261&awinaffid=2893129';
+
+  function mount() {
+    if (document.querySelector('.dx-herowars')) return;
+
+    var card = document.createElement('div');
+    card.className = 'card promo-card dx-herowars';
+    card.innerHTML =
+      '<span class="eyebrow">Hero Wars · Free to play</span>' +
+      '<h3>Hero Wars: build a team of heroes and battle through a fantasy RPG</h3>' +
+      '<p class="muted">Hero Wars is a free-to-play online RPG you can play instantly in your browser — no download. ' +
+      'Collect and upgrade heroes, fight through the campaign, climb the PvP arena and join guild wars. ' +
+      'New players can claim bonus coins, gems and a secret hero.</p>' +
+      '<p class="dx-hw-lead"><strong>Complete 3 simple tasks &amp; claim your reward</strong></p>' +
+      '<ol class="dx-hw-steps">' +
+        '<li><span class="dx-hw-n">1</span><span>OPEN THE PAGE<em>+ 100,000 coins</em></span></li>' +
+        '<li><span class="dx-hw-n">2</span><span>ENTER EMAIL<em>+ 100 gems</em></span></li>' +
+        '<li><span class="dx-hw-n">3</span><span>CREATE PASSWORD<em>+ SECRET HERO</em></span></li>' +
+      '</ol>' +
+      '<a class="btn btn-gold" href="' + LINK + '" target="_blank" rel="sponsored nofollow noopener">Sign up &amp; claim your rewards →</a>' +
+      '<p class="promo-note">Free to play · no download · new-player rewards apply to new accounts.</p>';
+
+    // Prefer the shared sponsored column the page already renders, then the article/product
+    // sidebars, then fall back to a full-width block under the partner strip.
+    var side = document.querySelector('.dx-static-right') ||
+      document.querySelector('.post-sidebar:not(.post-sidebar-left)') ||
+      document.querySelector('.shop-layout > aside.sidebar') ||
+      document.querySelector('aside.product-flexjobs');
+    if (side) { side.insertBefore(card, side.firstChild); return; }
+
+    var box = document.createElement('aside');
+    box.className = 'dx-herowars-side dx-herowars-site';
+    box.setAttribute('aria-label', 'Hero Wars');
     box.appendChild(card);
     var anchor = document.querySelector('.partner-strip');
     if (anchor) anchor.insertAdjacentElement('afterend', box);

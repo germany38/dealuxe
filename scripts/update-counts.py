@@ -77,8 +77,7 @@ def main():
     h = re.sub(r'<meta name="description" content="Search and filter [^"]*">', f'<meta name="description" content="Search and filter {products:,} products.">', h, count=1)
     h = re.sub(r'data-result-count(?: data-catalog-total="[^"]*")?>[^<]*<',
                f'data-result-count data-catalog-total="{products:,}">{products:,} products · New arrivals first<', h, count=1)
-    summary = (f'<p class="muted" data-index-summary>{products:,} products and {articles:,} articles in total · '
-               f'all indexable on Google and Bing via our sitemaps.</p>')
+    summary = (f'<p class="muted" data-index-summary>{products:,} products and {articles:,} articles in total.</p>')
     if 'data-index-summary' in h:
         h = re.sub(r'<p class="muted" data-index-summary>.*?</p>', summary, h, count=1)
     else:

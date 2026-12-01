@@ -310,3 +310,15 @@ a.card:hover { border-color: var(--gold); }
   .shop-layout { grid-template-columns: minmax(0, 1fr); }
   .shop-layout > .sidebar { max-height: 260px; overflow-y: auto; }
 }
+
+/* Hero Wars promotion (injected by app.js on every page). */
+.dx-herowars { gap: .3rem; }
+.dx-herowars h3 { font-size: .9rem; line-height: 1.3; }
+.dx-herowars .dx-hw-lead { margin: .35rem 0 .1rem; font-size: .84rem; }
+.dx-hw-steps { list-style: none; margin: .35rem 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
+.dx-hw-steps li { display: flex; align-items: center; gap: .5rem; font-size: .78rem; }
+.dx-hw-n { flex: 0 0 20px; width: 20px; height: 20px; border-radius: 50%; background: var(--gold); color: #17130a; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: .72rem; }
+.dx-hw-steps em { display: block; font-style: normal; white-space: nowrap; color: var(--gold-hi); font-weight: 600; }
+.dx-herowars .btn { display: block; text-align: center; margin-top: .35rem; }
+.dx-herowars-side { margin: 0 0 1rem; }
+.dx-herowars-side.dx-herowars-site { margin: .75rem 1.25rem 0; }
