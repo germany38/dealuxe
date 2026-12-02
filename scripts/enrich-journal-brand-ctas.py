@@ -102,6 +102,11 @@ EXCLUSIVE_CTA = {
     'Mortgages': ('deals-and-smart-shopping', 'Deals'),
     'Mobile Contract': ('travel-and-connectivity', 'Travel'),
     'Food & Drink': ('food-and-snacks', 'Food'),
+    'Car Rental': ('travel-and-connectivity', 'Travel'),
+    'Dating': ('deals-and-smart-shopping', 'Deals'),
+    'Utilities': ('deals-and-smart-shopping', 'Deals'),
+    'Wine Spirits': ('food-and-snacks', 'Food'),
+    'Green Eco Friendly': ('home-decor', 'Home'),
 }
 
 
@@ -119,6 +124,11 @@ def reg(host):
     return host[4:] if host.startswith('www.') else host
 
 
+# Affiliate-network tracking hosts carry no brand of their own, so a link that
+# resolves only to one of these must not be mapped to a random merchant.
+GATEWAY_HOSTS = {'awin1.com', 'awin2.com', 'awin.com'}
+
+
 def dest_host(link):
     try:
         url = urlparse(link)
@@ -130,7 +140,8 @@ def dest_host(link):
             host = urlparse(unquote(value[0])).netloc
             if host:
                 return reg(host)
-    return reg(url.netloc)
+    host = reg(url.netloc)
+    return '' if host in GATEWAY_HOSTS else host
 
 
 def awin_merchant(link):
@@ -218,6 +229,20 @@ def build_maps():
     return shop_slugs, names, host_map, merchant_map
 
 
+def label_compatible(label, brand_slug, names):
+    """A brand found via host/merchant lookup is only trusted when its name
+    resembles the article's own call-to-action label (allowing for spacing and
+    suffixes such as 'Inc' or '.com'). Stops a shared tracking host or a messy
+    product feed from linking one brand's article to an unrelated shop page."""
+    if not label:
+        return True
+    left = re.sub(r'[^a-z0-9]', '', slugify(label))
+    right = re.sub(r'[^a-z0-9]', '', slugify(names.get(brand_slug, brand_slug)))
+    if not left or not right:
+        return True
+    return left in right or right in left
+
+
 def resolve(article, art_slug, shop_slugs, names, host_map, merchant_map):
     links = article_links(article)
     match = (re.search(r'article-cta">.*?<a\b[^>]*href="([^"]+)"', article, re.S)
@@ -227,7 +252,7 @@ def resolve(article, art_slug, shop_slugs, names, host_map, merchant_map):
     brand_slug = slugify(label) if label and slugify(label) in shop_slugs else None
     if not brand_slug and affiliate:
         for candidate in (host_map.get(dest_host(affiliate)), merchant_map.get(awin_merchant(affiliate))):
-            if candidate in shop_slugs:
+            if candidate in shop_slugs and label_compatible(label, candidate, names):
                 brand_slug = candidate
                 break
     if not brand_slug:
