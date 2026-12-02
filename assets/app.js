@@ -312,7 +312,7 @@ pintrk('page');
   // ---- Shop: client-side search over the static product index ----
   var productsPromise, awinProductsPromise;
   // Kept in sync with the catalogue by scripts/update-counts.py.
-  var CATALOG_TOTAL = '404k+';
+  var CATALOG_TOTAL = '405k+';
   $$('.header-search input[name=q]').forEach(function (input) { input.placeholder = 'Search ' + CATALOG_TOTAL + ' products'; });
   function readProductList(url) {
     return fetch(url).then(function (r) {
@@ -907,7 +907,7 @@ pintrk('page');
     if (journalLayout && mountJournalRails(journalLayout, left, right)) return;
     // Shop pages: categories stay on the left; every sponsored box moves into one right-hand column
     // so the product grid is not squeezed between three sidebars.
-    if (/^\/(shop|brands)(\/|$)/.test(location.pathname)) {
+    if (/^\/(shop|brands|digistore24-exclusives)(\/|$)/.test(location.pathname)) {
       var shopSide = main.querySelector('.shop-layout > aside.sidebar');
       var extras = [];
       if (shopSide) extras = Array.from(shopSide.children).filter(function (el) { return !el.matches('a.side-link, details'); });

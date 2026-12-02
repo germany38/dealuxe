@@ -101,6 +101,9 @@ def main(sources):
             raw = raw.split('```html', 1)[1].rsplit('```', 1)[0]
         h1 = re.search(r'<h1[^>]*>(.*?)</h1>', raw, re.S)
         title = text(h1.group(1) if h1 else (re.search(r'<title>(.*?)</title>', raw, re.S) or [None, ''])[1])
+        if not title:  # some drafts carry the title only in a Blogger comment
+            comment = re.search(r'<!--\s*Blogger Post Title:\s*(.*?)\s*-->', raw, re.S)
+            title = text(comment.group(1)) if comment else ''
         if not title or title.lower() in have_titles:
             continue
         url = next(l['href'] for l in e['link'] if l['rel'] == 'alternate')
@@ -118,6 +121,7 @@ def main(sources):
         body = re.search(r'<body[^>]*>(.*)</body>', raw, re.S)
         body = body.group(1) if body else raw
         body = re.sub(r'<(style|script)[^>]*>.*?</\1>', '', body, flags=re.S)
+        body = re.sub(r'<!--.*?-->', '', body, flags=re.S)
         body = re.sub(r'<h1[^>]*>.*?</h1>', '', body, count=1, flags=re.S).strip()
         m = re.search(r'<meta name="description" content="([^"]*)"', raw)
         desc = text(m.group(1)) if m else text(body)
@@ -156,8 +160,16 @@ def main(sources):
         h = re.sub(r'<span class="eyebrow">[^<]*· \d+ min read</span>',
                    lambda _: f'<span class="eyebrow">{topic.replace("-", " ").title()} · {max(1, round(words / 230))} min read</span>', h, count=1)
         h = re.sub(r'(<article class="post">.*?)<h1>.*?</h1>', lambda m: f'{m.group(1)}<h1>{t}</h1>', h, count=1, flags=re.S)
-        h = re.sub(r'<div class="post-body"><div class="post-content">.*?</div></div>\n  \n</article>',
-                   lambda _: f'<div class="post-body"><div class="post-content">\n{body}\n</div></div>\n  \n</article>', h, count=1, flags=re.S)
+        marker = '<div class="post-body"><div class="post-content">'
+        start = h.find(marker)
+        if start < 0:
+            sys.exit(f'could not find the article body in {TEMPLATE}')
+        start += len(marker)
+        stop = h.find('<!-- dx-cta-bottom -->', start)
+        end = h.rfind('</div></div>', start, stop if stop > 0 else h.find('</article>', start))
+        if end < 0:
+            sys.exit(f'could not find the article body end in {TEMPLATE}')
+        h = h[:start] + '\n' + body + '\n' + h[end:]
         # Every Journal article carries the template's left and right sidebars.
         if h.count('<aside class="post-sidebar') != 2 or body not in h:
             sys.exit(f'Could not build {slug} with both sidebars from {TEMPLATE}')
