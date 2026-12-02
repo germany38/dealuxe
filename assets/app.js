@@ -977,3 +977,70 @@ pintrk('page');
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
 })();
+
+// Hero Wars promo sidebar — a static card promoting the free online game Hero Wars
+// (Awin advertiser 129261, publisher 2893129). It is injected from this shared script so it
+// appears on every page that loads app.js without editing thousands of HTML files. It pins to
+// the top of the site-wide right sidebar, falling back to the page's own sidebar, or, where a
+// page has none, to a self-contained block just below the partner-logo strip.
+(function () {
+  'use strict';
+
+  var HERO_WARS_URL = 'https://www.awin1.com/cread.php?awinmid=129261&awinaffid=2893129';
+
+  function mount() {
+    if (document.querySelector('.dx-herowars-promo')) return;
+
+    var css = document.createElement('style');
+    css.textContent =
+      '.dx-herowars-promo{padding:.9rem;background:linear-gradient(160deg,rgba(86,59,255,.16),rgba(200,152,42,.10));border:1px solid var(--gold)}' +
+      '.dx-herowars-promo h3{margin:.15rem 0 .3rem}' +
+      '.dx-herowars-promo .dx-hw-benefits{list-style:none;padding:0;margin:.4rem 0;font-size:.78rem;color:var(--muted)}' +
+      '.dx-herowars-promo .dx-hw-benefits li{padding-left:1rem;position:relative}' +
+      '.dx-herowars-promo .dx-hw-benefits li::before{content:"\\2713";position:absolute;left:0;color:var(--gold)}' +
+      '.dx-herowars-promo .dx-hw-steps{list-style:none;padding:0;margin:.5rem 0;display:flex;flex-direction:column;gap:.35rem}' +
+      '.dx-herowars-promo .dx-hw-steps li{display:flex;align-items:center;gap:.5rem;font-size:.78rem;line-height:1.3;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.35rem .5rem}' +
+      '.dx-herowars-promo .dx-hw-num{flex:0 0 auto;width:1.15rem;height:1.15rem;border-radius:50%;background:var(--gold);color:#1a1206;font-weight:700;font-size:.7rem;display:flex;align-items:center;justify-content:center}' +
+      '.dx-herowars-promo .dx-hw-reward{margin-left:auto;font-weight:700;color:var(--gold-hi);white-space:nowrap}' +
+      '.dx-herowars-promo .btn{display:block;text-align:center;margin-top:.5rem}';
+    document.head.appendChild(css);
+
+    var card = document.createElement('aside');
+    card.className = 'card promo-card side-banner dx-herowars-promo';
+    card.setAttribute('aria-label', 'Hero Wars free online game');
+    card.innerHTML =
+      '<span class="eyebrow">Hero Wars &middot; Free online game</span>' +
+      '<h3>Play Hero Wars free online</h3>' +
+      '<p class="muted">Hero Wars is a free-to-play fantasy RPG: assemble a team of mighty heroes and battle through an epic story campaign right in your browser.</p>' +
+      '<ul class="dx-hw-benefits">' +
+        '<li>Free to play &mdash; no download required</li>' +
+        '<li>Play instantly online, on desktop or mobile</li>' +
+        '<li>New-player starter rewards to boost your team</li>' +
+      '</ul>' +
+      '<p class="muted"><b>Complete 3 simple tasks &amp; claim your reward</b></p>' +
+      '<ol class="dx-hw-steps">' +
+        '<li><span class="dx-hw-num">1</span>Open the page<span class="dx-hw-reward">100,000 coins</span></li>' +
+        '<li><span class="dx-hw-num">2</span>Enter email<span class="dx-hw-reward">+100 gems</span></li>' +
+        '<li><span class="dx-hw-num">3</span>Create password<span class="dx-hw-reward">Secret Hero</span></li>' +
+      '</ol>' +
+      '<a class="btn btn-gold" href="' + HERO_WARS_URL + '" target="_blank" rel="sponsored noopener">Sign up &amp; claim reward &rarr;</a>';
+
+    // Pin to the site-wide right sidebar first, then the page's own sidebar, so the card shows
+    // on every page regardless of how that page is laid out.
+    var side = document.querySelector('.dx-static-right') ||
+      document.querySelector('.post-sidebar:not(.post-sidebar-left)') ||
+      document.querySelector('.shop-layout > aside.sidebar') ||
+      document.querySelector('aside.product-flexjobs');
+    if (side) { side.insertBefore(card, side.firstChild); return; }
+
+    var box = document.createElement('aside');
+    box.className = 'dx-herowars-side';
+    box.setAttribute('aria-label', 'Hero Wars free online game');
+    box.appendChild(card);
+    var anchor = document.querySelector('.partner-strip');
+    if (anchor) anchor.insertAdjacentElement('afterend', box);
+    else (document.querySelector('main') || document.body).appendChild(box);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+})();
