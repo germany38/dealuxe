@@ -6,6 +6,10 @@
 # on Netlify or Cloudflare). Old /ad-img/ links redirect there instead of 404ing on Cloudflare.
 /ad-img/*  https://a.impactradius-go.com/display-ad/:splat  301
 
+# The Digistore24 storefront and its products were retired with the account, so
+# their old URLs are permanently gone rather than falling through to the shared page.
+/shop/digistore24*    /404.html   410
+
 # Product and ticket pages have no file per item. dealuxapp.com is currently served by a host
 # that ignores netlify.toml and edge functions, so rewrite them to the shared pages here
 # (both pages read the item from the URL path).

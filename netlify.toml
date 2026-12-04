@@ -8,6 +8,13 @@
   to = "/tickets/show/index.html"
   status = 200
 
+# The Digistore24 storefront and products were retired with the account.
+[[redirects]]
+  from = "/shop/digistore24*"
+  to = "/404.html"
+  status = 410
+  force = true
+
 # Paid PDFs ship with the download function only; block direct public access.
 [functions]
   included_files = ["exclusive-files/**"]
