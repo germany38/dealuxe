@@ -1044,3 +1044,124 @@ pintrk('page');
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
 })();
+
+// StoreClaw promo sidebar — a static card promoting StoreClaw's free AI commerce account
+// (Awin advertiser 126991, publisher 2893129). Injected from this shared script so it appears on
+// every page that loads app.js without editing thousands of HTML files. It pins to the top of the
+// site-wide right sidebar, and links both to the offer and to the /free-offers/ hub.
+(function () {
+  'use strict';
+
+  var STORECLAW_URL = 'https://www.awin1.com/cread.php?awinmid=126991&awinaffid=2893129';
+
+  function mount() {
+    if (document.querySelector('.dx-storeclaw-promo')) return;
+
+    var css = document.createElement('style');
+    css.textContent =
+      '.dx-storeclaw-promo{padding:.8rem;background:linear-gradient(160deg,rgba(45,212,191,.16),rgba(56,189,248,.08));border:1px solid #2dd4bf}' +
+      '.dx-storeclaw-promo h3{margin:.15rem 0 .3rem}' +
+      '.dx-storeclaw-promo .dx-sc-benefits{list-style:none;padding:0;margin:.4rem 0;font-size:.76rem;color:var(--muted)}' +
+      '.dx-storeclaw-promo .dx-sc-benefits li{padding-left:1rem;position:relative}' +
+      '.dx-storeclaw-promo .dx-sc-benefits li::before{content:"\\2713";position:absolute;left:0;color:#2dd4bf}' +
+      '.dx-storeclaw-promo .btn{display:block;text-align:center;margin-top:.5rem}' +
+      '.dx-storeclaw-promo .dx-sc-hub{display:block;text-align:center;margin-top:.4rem;font-size:.7rem;color:var(--muted);text-decoration:underline}' +
+      '.dx-storeclaw-promo .dx-sc-hub:hover{color:var(--gold-hi)}';
+    document.head.appendChild(css);
+
+    var card = document.createElement('aside');
+    card.className = 'card promo-card side-banner dx-storeclaw-promo';
+    card.setAttribute('aria-label', 'StoreClaw free AI commerce account');
+    card.innerHTML =
+      '<span class="eyebrow">StoreClaw &middot; Free AI for commerce</span>' +
+      '<h3>Run your online store with <b>free AI credits</b></h3>' +
+      '<p class="muted">StoreClaw is an AI-powered commerce platform that helps online merchants automate operations and grow across Shopify, Amazon, WooCommerce, TikTok Shop, eBay and more.</p>' +
+      '<ul class="dx-sc-benefits">' +
+        '<li>300 free AI credits when you sign up</li>' +
+        '<li>50 daily credits on the Free plan</li>' +
+        '<li>No credit card needed to start</li>' +
+      '</ul>' +
+      '<a class="btn btn-gold" href="' + STORECLAW_URL + '" target="_blank" rel="sponsored nofollow noopener">Create a free account &rarr;</a>' +
+      '<a class="dx-sc-hub" href="/free-offers/">More free offers on Dealux &rarr;</a>';
+
+    var side = document.querySelector('.dx-static-right') ||
+      document.querySelector('.post-sidebar:not(.post-sidebar-left)') ||
+      document.querySelector('.shop-layout > aside.sidebar') ||
+      document.querySelector('aside.product-flexjobs');
+    if (side) { side.insertBefore(card, side.firstChild); return; }
+
+    var box = document.createElement('aside');
+    box.className = 'dx-storeclaw-side';
+    box.appendChild(card);
+    var anchor = document.querySelector('.partner-strip');
+    if (anchor) anchor.insertAdjacentElement('afterend', box);
+    else (document.querySelector('main') || document.body).appendChild(box);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+})();
+
+// Add "Free Offers" to the main navigation on every page, so the top-level free-offers hub is
+// reachable from anywhere without editing each HTML file.
+(function () {
+  function mount() {
+    var nav = document.querySelector('.main-nav');
+    if (!nav || nav.querySelector('a[href="/free-offers/"]')) return;
+    var a = document.createElement('a');
+    a.href = '/free-offers/';
+    a.textContent = 'Free Offers';
+    nav.insertBefore(a, nav.firstChild);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+})();
+
+// Sidebar polish: condense the sponsored boxes a little and give each one its own accent colour so
+// the columns stay compact and every card stands out. Runs last so it sees the cards injected above.
+(function () {
+  'use strict';
+
+  var PALETTE = ['#d4a853', '#2dd4bf', '#60a5fa', '#a78bfa', '#34d399', '#fb923c',
+                 '#f472b6', '#f87171', '#38bdf8', '#a3e635', '#fbbf24', '#e879f9'];
+
+  function mount() {
+    var css = document.createElement('style');
+    css.textContent =
+      /* Compact the sponsored columns (desktop only, so the stacked mobile layout is untouched). */
+      '@media(min-width:1200px){.dx-page-layout{grid-template-columns:200px minmax(0,1fr) 200px}}' +
+      '.dx-page-layout{gap:16px}' +
+      '.dx-static-side{gap:.7rem}' +
+      '.dx-static-side .dx-offer-card,.dx-static-side .dx-sc,.dx-static-side .dx-ac,' +
+        '.dx-static-side .promo-card,.dx-static-side .dx-partner-card{padding:.7rem}' +
+      '.dx-static-side h3{font-size:.92rem;line-height:1.28;margin:.28rem 0}' +
+      '.dx-static-side p{font-size:.78rem;line-height:1.42;margin:0 0 .5rem}' +
+      '.dx-static-side small{font-size:.66rem;margin-top:.5rem}' +
+      '.dx-static-side .dx-offer-cta,.dx-static-side .dx-cta,.dx-static-side .dx-tp-cta,' +
+        '.dx-static-side .btn{padding:.48rem .55rem;font-size:.76rem;line-height:1.3}' +
+      '.post-sidebar .promo-card{padding:.7rem}' +
+      '.post-sidebar h3{font-size:.95rem;line-height:1.3}' +
+      '.post-sidebar p{font-size:.82rem;line-height:1.45}' +
+      '.post-sidebar .promo-card .btn{padding:.5rem .55rem;font-size:.78rem}' +
+      /* Per-card accent colour. */
+      '.dx-tint{border-top:3px solid var(--dx-accent)!important}' +
+      '.dx-tint .eyebrow,.dx-tint .dx-tag,.dx-tint .dx-tp-tag,.dx-tint .dx-pc-cta{color:var(--dx-accent)!important}' +
+      '.dx-tint .dx-offer-cta,.dx-tint .dx-cta,.dx-tint .dx-tp-cta,' +
+        '.dx-tint .btn-gold{background:var(--dx-accent)!important;background-image:none!important;color:#15120c!important}' +
+      '.dx-tint .dx-sc-benefits li::before,.dx-tint .dx-hw-benefits li::before{color:var(--dx-accent)!important}';
+    document.head.appendChild(css);
+
+    var sel = '.dx-static-side .dx-offer-card, .dx-static-side .dx-sc, .dx-static-side .dx-ac, ' +
+              '.dx-static-side > .promo-card, .dx-static-side .dx-partner-card, ' +
+              '.post-sidebar > .promo-card, .post-sidebar > .card';
+    var cards = [];
+    Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) {
+      if (cards.indexOf(el) === -1) cards.push(el);
+    });
+    cards.forEach(function (card, i) {
+      card.classList.add('dx-tint');
+      card.style.setProperty('--dx-accent', PALETTE[i % PALETTE.length]);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+})();
