@@ -1,0 +1,65 @@
+/* Dealux Free Offers — hub and article pages. Layered on the shared dark theme. */
+
+.fo-hero { max-width: 60rem; margin: 1.5rem 0 1.25rem; }
+.fo-hero h1 { margin: .35rem 0 .6rem; }
+.fo-hero p { color: var(--muted); font-size: 1rem; line-height: 1.65; }
+.fo-hero p.muted { font-size: .9rem; }
+
+/* Filter bar */
+.fo-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 .4rem; }
+.fo-filter {
+  appearance: none; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 600;
+  color: var(--text); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 999px; padding: .45rem .95rem; line-height: 1.2;
+}
+.fo-filter:hover { border-color: var(--gold); }
+.fo-filter.is-active { background: var(--gold); border-color: var(--gold); color: #17130a; }
+.fo-count { color: var(--muted); font-size: .82rem; margin: .35rem 0 1rem; }
+
+/* Card grid */
+.fo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; align-items: start; }
+.fo-card {
+  display: flex; flex-direction: column; gap: .5rem;
+  background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--gold);
+  border-radius: 14px; padding: 1.1rem;
+}
+.fo-card[hidden] { display: none; }
+.fo-card-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.fo-logo { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 10px; overflow: hidden; background: #0e0d12; border: 1px solid var(--line); }
+.fo-logo img { width: 44px; height: 44px; object-fit: contain; background: #fff; }
+.fo-logo-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--gold); font-size: 1.1rem; }
+.fo-badge { display: inline-block; text-align: right; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--gold-hi); background: rgba(212,168,83,.12); border: 1px solid rgba(212,168,83,.25); border-radius: 999px; padding: .22rem .6rem; }
+.fo-title { font-size: 1.08rem; line-height: 1.3; margin: .15rem 0; }
+.fo-desc { color: var(--text); font-size: .9rem; line-height: 1.55; margin: 0; }
+.fo-terms { color: var(--muted); font-size: .8rem; line-height: 1.5; margin: .1rem 0; }
+.fo-terms b { color: var(--text); }
+.fo-honesty { font-size: .8rem; line-height: 1.5; margin: .1rem 0; padding: .5rem .65rem; border-radius: 8px; }
+.fo-trial { background: rgba(96,165,250,.10); border: 1px solid rgba(96,165,250,.28); color: #cfe0ff; }
+.fo-compare { background: rgba(52,211,153,.10); border: 1px solid rgba(52,211,153,.28); color: #cdf5e5; }
+.fo-game { background: rgba(167,139,250,.10); border: 1px solid rgba(167,139,250,.28); color: #e7ddff; }
+.fo-enquiry { background: rgba(251,146,60,.10); border: 1px solid rgba(251,146,60,.28); color: #ffe4cc; }
+.fo-disc { color: var(--muted); font-size: .72rem; line-height: 1.45; margin: .15rem 0 .3rem; }
+.fo-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: auto; padding-top: .35rem; }
+.fo-actions .btn { padding: .55rem .9rem; font-size: .84rem; }
+.fo-read { font-size: .82rem; font-weight: 600; color: var(--gold-hi); }
+.fo-read:hover { text-decoration: underline; }
+.fo-meta { color: var(--muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; margin-top: .35rem; }
+.fo-empty { color: var(--muted); font-size: .95rem; padding: 1.5rem 0; }
+
+/* Article pages */
+.fo-article { max-width: 52rem; margin: 0 auto; }
+.fo-article .eyebrow { margin-top: .5rem; }
+.fo-content { line-height: 1.7; }
+.fo-content h2 { font-size: 1.2rem; margin: 1.6rem 0 .6rem; }
+.fo-content h3 { margin: 1.2rem 0 .4rem; }
+.fo-content p { margin: .7rem 0; }
+.fo-content ul, .fo-content ol { padding-left: 1.3rem; }
+.fo-content li { margin: .3rem 0; }
+.fo-content a { color: var(--gold-hi); text-decoration: underline; }
+.fo-content .affiliate-disclosure { font-size: .85rem; color: var(--muted); }
+.fo-article-cta { margin: 1.6rem 0; border: 2px solid var(--gold); border-radius: 14px; background: linear-gradient(180deg, rgba(212,168,83,.10), rgba(212,168,83,.02)); padding: 1.1rem 1.2rem; }
+.fo-article-cta p { margin: .2rem 0; }
+
+@media (max-width: 540px) {
+  .fo-grid { grid-template-columns: minmax(0, 1fr); }
+}
