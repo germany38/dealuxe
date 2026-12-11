@@ -59,7 +59,8 @@ export default async (req: Request, context: Context) => {
   if (!/^[a-z0-9-]+$/.test(slug)) return context.next();
 
   const bucket = shardOf(slug);
-  const published = slug.startsWith('awin-') ? (await loadShard(url.origin, `awin/${bucket}`))[slug] : null;
+  // The awin overlay holds every merchant feed's products (Fashion Nova included), whatever the slug prefix.
+  const published = (await loadShard(url.origin, `awin/${bucket}`))[slug];
   const record = published || (await loadShard(url.origin, `img/${bucket}`))[slug];
   if (!record) return context.next();
   const [name, price, currency, brand, image, link, description, details] = record;
