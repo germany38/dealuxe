@@ -179,7 +179,9 @@
     });
   }
   function card(item) {
-    return '<article class="card"><h3 style="font-size:1rem;margin:0">' + esc(item[0]) + '</h3>' +
+    // item[2], when present, is the product image URL from the feed.
+    var pic = item[2] ? '<span class="product-thumb has-img"><img src="' + esc(item[2]) + '" loading="lazy" referrerpolicy="no-referrer" alt="' + esc(item[0]) + '"></span>' : '';
+    return '<article class="card">' + pic + '<h3 style="font-size:1rem;margin:0">' + esc(item[0]) + '</h3>' +
       '<p class="muted" style="font-size:.85rem;margin:0">Fashion Nova</p>' +
       '<a class="btn btn-gold" href="' + esc(BASE + item[1]) + '" target="_blank" rel="sponsored noopener">View on Fashion Nova →</a></article>';
   }

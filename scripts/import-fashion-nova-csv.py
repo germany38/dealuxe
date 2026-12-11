@@ -108,11 +108,13 @@ def merge_brand_catalog(items):
     current = json.loads(path.read_text(encoding='utf-8'))
     known = {p for _, p in current}
     added = []
-    for _, raw, _, _, _ in items.values():
+    for _, raw, record, _, _ in items.values():
         link = raw['aw_deep_link']
         route = link[len(AFFILIATE_PREFIX):]
         if route not in known:
-            added.append([raw['product_name'], route])
+            # Third field: the product image URL, when the feed provides one.
+            entry = [raw['product_name'], route] + ([record[4]] if record[4] else [])
+            added.append(entry)
             known.add(route)
     current.extend(added)
     path.write_text(json.dumps(current, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
