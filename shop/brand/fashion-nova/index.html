@@ -30,6 +30,12 @@
 <main class="wrap">
 <div class="shop-layout">
   <aside class="sidebar">
+  <div class="card promo-card side-banner fn-promo">
+    <span class="eyebrow">Fashion Nova · Exclusive Offer</span>
+    <h3>Take up to 30% off at Fashion Nova</h3>
+    <p class="muted">Shop the latest drops and bestsellers and save up to 30% through the Dealux link.</p>
+    <a class="btn btn-gold" href="https://www.fashionnova.com/?a=som_3821" target="_blank" rel="sponsored noopener">Shop Fashion Nova →</a>
+  </div>
   <div class="card promo-card side-banner">
     <span class="eyebrow">Admitad · Publishers</span>
     <h3>Wait – don’t leave empty-handed</h3>
@@ -144,7 +150,61 @@
     <button class="btn btn-ghost hidden" data-load-more>Load more</button>
   </section>
 </div>
+
+<section class="wrap fn-catalog" style="margin-top:2.5rem">
+  <h2>More Fashion Nova picks</h2>
+  <p class="muted">Affiliate catalog, first batch: <span data-fn-total>20,000</span> Fashion Nova products. Every link opens the product on Fashion Nova.</p>
+  <form class="filter-bar" data-fn-form>
+    <input type="search" name="q" placeholder="Search Fashion Nova products…" aria-label="Search Fashion Nova products">
+  </form>
+  <p class="muted" data-fn-count>Loading catalog…</p>
+  <div class="grid product-grid" data-fn-grid></div>
+  <button class="btn btn-ghost hidden" data-fn-more>Load more</button>
+</section>
 </main>
+<script>
+(function () {
+  var BASE = 'https://www.fashionnova.com/';
+  var PAGE = 60;
+  var grid = document.querySelector('[data-fn-grid]');
+  var count = document.querySelector('[data-fn-count]');
+  var more = document.querySelector('[data-fn-more]');
+  var form = document.querySelector('[data-fn-form]');
+  var total = document.querySelector('[data-fn-total]');
+  var all = [], matches = [], shown = 0;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function card(item) {
+    return '<article class="card"><h3 style="font-size:1rem;margin:0">' + esc(item[0]) + '</h3>' +
+      '<p class="muted" style="font-size:.85rem;margin:0">Fashion Nova</p>' +
+      '<a class="btn btn-gold" href="' + esc(BASE + item[1]) + '" target="_blank" rel="sponsored noopener">View on Fashion Nova →</a></article>';
+  }
+  function render(reset) {
+    if (reset) { grid.innerHTML = ''; shown = 0; }
+    var next = matches.slice(shown, shown + PAGE);
+    grid.insertAdjacentHTML('beforeend', next.map(card).join(''));
+    shown += next.length;
+    count.textContent = 'Showing ' + shown + ' of ' + matches.length + ' products';
+    more.classList.toggle('hidden', shown >= matches.length);
+  }
+  function filter() {
+    var q = (form.q.value || '').trim().toLowerCase();
+    matches = q ? all.filter(function (item) { return item[0].toLowerCase().indexOf(q) !== -1; }) : all;
+    render(true);
+  }
+  more.addEventListener('click', function () { render(false); });
+  form.addEventListener('input', filter);
+  form.addEventListener('submit', function (e) { e.preventDefault(); filter(); });
+  fetch('/data/fashion-nova-affiliate.json').then(function (r) { return r.json(); }).then(function (list) {
+    all = list; total.textContent = list.length.toLocaleString('en-US');
+    matches = all; render(true);
+  }).catch(function () { count.textContent = 'Could not load the catalog. Please refresh the page.'; });
+})();
+</script>
 <footer class="site-footer">
   <div class="wrap">
     <p>© 2026 Dealux. Some links are affiliate links; we may earn a commission at no cost to you.</p>
