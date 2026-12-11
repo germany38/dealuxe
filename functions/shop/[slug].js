@@ -90,7 +90,8 @@ export async function onRequestGet(context) {
   if (url.pathname.endsWith('/')) return Response.redirect(`${url.origin}/shop/${encodeURIComponent(slug)}`, 301);
 
   const bucket = shardOf(slug);
-  const overlay = slug.startsWith('awin-') ? await asset(env, request, `/data/awin/${bucket}.json`) : null;
+  // The awin overlay holds every merchant feed's products (Fashion Nova included), whatever the slug prefix.
+  const overlay = await asset(env, request, `/data/awin/${bucket}.json`);
   let record = overlay && pick(overlay, slug);
   if (!record) {
     const shard = await asset(env, request, `/data/img/${bucket}.json`);

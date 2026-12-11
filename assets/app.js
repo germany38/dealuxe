@@ -268,7 +268,10 @@ pintrk('page');
   var IMG_SHARDS = 64, shards = {};
   function shardOf(slug) { var h = 5381; for (var i = 0; i < slug.length; i++) h = ((h * 33) ^ slug.charCodeAt(i)) >>> 0; return h % IMG_SHARDS; }
   // Product record: [name, price, currency, brand, image, affiliate link]
-  function detailsFor(slug) {
+  // Product pages (product === true) check the awin overlay for every slug, because merchant
+  // feeds such as Fashion Nova are stored there without an "awin-" prefix. Listings only check
+  // it for awin- slugs so they don't download the larger overlay shards.
+  function detailsFor(slug, product) {
     var n = shardOf(slug);
     function load(path) {
       return shards[path] || (shards[path] = fetch('/data/' + path + '.json').then(function (r) {
@@ -276,7 +279,7 @@ pintrk('page');
       }).catch(function () { delete shards[path]; return {}; }));
     }
     function legacy() { return load('img/' + n).then(function (map) { return map[slug] || []; }); }
-    return slug.indexOf('awin-') === 0 ? load('awin/' + n).then(function (map) { return map[slug] || legacy(); }) : legacy();
+    return (product || slug.indexOf('awin-') === 0) ? load('awin/' + n).then(function (map) { return map[slug] || legacy(); }) : legacy();
   }
   function money(price, currency) {
     if (!price) return '';
@@ -395,7 +398,7 @@ pintrk('page');
     $('[data-product] img[data-img-slug]').setAttribute('data-img-slug', slug);
     fillImages($('[data-product]'));
     var link = $('[data-product-link]');
-    detailsFor(slug).then(function (d) {
+    detailsFor(slug, true).then(function (d) {
       if (d[0]) { $('[data-product-name]').textContent = d[0]; document.title = d[0] + ' — Dealux'; }
       $('[data-product-brand]').textContent = [money(d[1], d[2]), d[3] && 'by ' + d[3]].filter(Boolean).join(' · ');
       if (d[1]) { link.setAttribute('data-value', d[1]); link.setAttribute('data-currency', d[2] || 'USD'); }
