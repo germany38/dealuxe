@@ -637,7 +637,7 @@ pintrk('page');
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
 
-// Partner row: four compact sponsor boxes (Gumroad, AWIN, Monetag, Takefluence)
+// Partner row: four compact sponsor boxes (AWIN, Gumroad, Monetag, Takefluence)
 // shown on every page as a static (in-flow, non-floating) row directly below the white
 // partner-logo strip, so they're on screen as the page opens. Each whole box is one link; the
 // longer description is kept as its hover tooltip to keep the row short. The
@@ -653,12 +653,12 @@ pintrk('page');
     ['ujwclh', 'Manual QA University – Realistic Practice App with 30 Intentional Bugs']
   ];
   var CARDS = [
-    ['Gumroad', 'Gumroad · Digital products', 'Gumroad: Shop for digital products today!',
-      'Discover ebooks, courses, templates, software and more from independent creators.',
-      'https://gumroad.com/discover?a=938737555', 'Discover on Gumroad →'],
     ['AWIN', 'AWIN · Make money today', 'Make money today with AWIN',
       'Promote this offer and earn commission when your audience makes a qualifying purchase.',
       'https://www.awin1.com/cread.php?awinmid=21240&awinaffid=2893129', 'Start earning with AWIN →'],
+    ['Gumroad', 'Gumroad · Digital products', 'Gumroad: Shop for digital products today!',
+      'Discover ebooks, courses, templates, software and more from independent creators.',
+      'https://gumroad.com/discover?a=938737555', 'Discover on Gumroad →'],
     ['Monetag', 'Monetag · Publishers', 'Join Monetag and Monetize your Projects!',
       'Turn your website, app or blog traffic into revenue with Monetag ad formats.',
       'https://monetag.com/?ref_id=tpAC', 'Join Monetag →'],
@@ -832,22 +832,18 @@ pintrk('page');
     var rightRail = postLayout.querySelector(':scope > .post-sidebar:not(.post-sidebar-left)');
     if (!leftRail || !rightRail) return false;
 
-    function compactRail(rail, shared, label) {
+    function revealRail(rail, shared) {
       var featured = shared.firstElementChild;
-      var details = document.createElement('details');
-      var summary = document.createElement('summary');
       var offers = document.createElement('div');
-      summary.textContent = label;
       offers.className = 'journal-offer-list';
       offers.append(...rail.children, ...Array.from(shared.children).slice(1));
-      details.append(summary, offers);
       rail.classList.add('dx-static-side');
       rail.setAttribute('aria-label', shared.getAttribute('aria-label'));
-      rail.append(featured, details);
+      rail.append(featured, offers);
     }
 
-    compactRail(leftRail, left, 'More shopping offers');
-    compactRail(rightRail, right, 'More partner offers');
+    revealRail(leftRail, left);
+    revealRail(rightRail, right);
     postLayout.classList.add('journal-post-layout');
     postLayout.append(leftRail, rightRail);
     return true;
@@ -898,7 +894,7 @@ pintrk('page');
     if (amazon) left.appendChild(amazon);
     if (partners) right.appendChild(partners);
     var partnerCards = document.querySelector('.dx-partner-rails');
-    if (partnerCards) left.appendChild(partnerCards);
+    if (partnerCards) left.insertBefore(partnerCards, left.firstChild);
     var journalLayout = /^\/journal\/[^/]+/.test(location.pathname) &&
       main.querySelector(':scope > .post-layout-3');
     if (journalLayout && mountJournalRails(journalLayout, left, right)) return;
