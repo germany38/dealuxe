@@ -637,7 +637,7 @@ pintrk('page');
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
 
-// Partner row: five compact sponsor boxes (Gumroad, Clickworker, SproutGigs, Monetag, Takefluence)
+// Partner row: four compact sponsor boxes (AWIN, Gumroad, Monetag, Takefluence)
 // shown on every page as a static (in-flow, non-floating) row directly below the white
 // partner-logo strip, so they're on screen as the page opens. Each whole box is one link; the
 // longer description is kept as its hover tooltip to keep the row short. The
@@ -653,15 +653,12 @@ pintrk('page');
     ['ujwclh', 'Manual QA University – Realistic Practice App with 30 Intentional Bugs']
   ];
   var CARDS = [
+    ['AWIN', 'AWIN · Make money today', 'Make money today with AWIN',
+      'Promote this offer and earn commission when your audience makes a qualifying purchase.',
+      'https://www.awin1.com/cread.php?awinmid=21240&awinaffid=2893129', 'Start earning with AWIN →'],
     ['Gumroad', 'Gumroad · Digital products', 'Gumroad: Shop for digital products today!',
       'Discover ebooks, courses, templates, software and more from independent creators.',
       'https://gumroad.com/discover?a=938737555', 'Discover on Gumroad →'],
-    ['Clickworker', 'Clickworker · Earn online', 'Clickworker: Join and make your first $10',
-      'Complete simple online micro-tasks from home and get paid for your work.',
-      'https://www.clickworker.com/clickworker?customer=false&utm_source=31341333&utm_campaign=CW4CW&utm_medium=email', 'Join Clickworker →'],
-    ['SproutGigs', 'SproutGigs · Micro-tasks', 'SproutGigs: Hire Real People For Any Task',
-      'An online marketplace that instantly connects freelancers and business owners around the world with easy-to-do affordable digital tasks.',
-      'https://sproutgigs.com/?a=491c4d1d', 'Visit SproutGigs →'],
     ['Monetag', 'Monetag · Publishers', 'Join Monetag and Monetize your Projects!',
       'Turn your website, app or blog traffic into revenue with Monetag ad formats.',
       'https://monetag.com/?ref_id=tpAC', 'Join Monetag →'],
@@ -679,7 +676,7 @@ pintrk('page');
     if (document.querySelector('.dx-partner-rails')) return;
     var css = document.createElement('style');
     css.textContent =
-      '.dx-partner-rails{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:1240px;margin:.6rem auto;padding:0 16px}' +
+      '.dx-partner-rails{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:1240px;margin:.6rem auto;padding:0 16px}' +
       '@media(max-width:900px){.dx-partner-rails{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.dx-partner-rails{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
       '.dx-partner-rail{display:contents}' +
       '.dx-partner-rails .dx-partner-card{display:flex;flex-direction:column;gap:3px;margin:0;padding:8px 10px;text-decoration:none;color:inherit;min-width:0}' +
@@ -835,22 +832,18 @@ pintrk('page');
     var rightRail = postLayout.querySelector(':scope > .post-sidebar:not(.post-sidebar-left)');
     if (!leftRail || !rightRail) return false;
 
-    function compactRail(rail, shared, label) {
+    function revealRail(rail, shared) {
       var featured = shared.firstElementChild;
-      var details = document.createElement('details');
-      var summary = document.createElement('summary');
       var offers = document.createElement('div');
-      summary.textContent = label;
       offers.className = 'journal-offer-list';
       offers.append(...rail.children, ...Array.from(shared.children).slice(1));
-      details.append(summary, offers);
       rail.classList.add('dx-static-side');
       rail.setAttribute('aria-label', shared.getAttribute('aria-label'));
-      rail.append(featured, details);
+      rail.append(featured, offers);
     }
 
-    compactRail(leftRail, left, 'More shopping offers');
-    compactRail(rightRail, right, 'More partner offers');
+    revealRail(leftRail, left);
+    revealRail(rightRail, right);
     postLayout.classList.add('journal-post-layout');
     postLayout.append(leftRail, rightRail);
     return true;
@@ -901,7 +894,7 @@ pintrk('page');
     if (amazon) left.appendChild(amazon);
     if (partners) right.appendChild(partners);
     var partnerCards = document.querySelector('.dx-partner-rails');
-    if (partnerCards) left.appendChild(partnerCards);
+    if (partnerCards) left.insertBefore(partnerCards, left.firstChild);
     var journalLayout = /^\/journal\/[^/]+/.test(location.pathname) &&
       main.querySelector(':scope > .post-layout-3');
     if (journalLayout && mountJournalRails(journalLayout, left, right)) return;
