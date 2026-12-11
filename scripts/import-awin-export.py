@@ -40,7 +40,7 @@ def sitemap(path, urls):
           + ''.join(f'<url><loc>{cj.SITE}{url}</loc></url>\n' for url in urls) + '</urlset>\n')
 
 
-def write_migration(items):
+def write_migration(items, prelude=''):
     fingerprint = hashlib.sha256(json.dumps(items, sort_keys=True).encode()).hexdigest()[:12]
     if list(SQL.glob(f'*_awin_export_{fingerprint}.sql')):
         return
@@ -50,7 +50,7 @@ CREATE INDEX IF NOT EXISTS awin_catalog_brand_slug_idx ON awin_catalog_products 
 CREATE INDEX IF NOT EXISTS awin_catalog_type_slug_idx ON awin_catalog_products (product_type, slug);
 '''
     with (SQL / f'{stamp}_awin_export_{fingerprint}.sql').open('x', encoding='utf-8') as stream:
-        stream.write(header)
+        stream.write(prelude + header)
         fields = 'ARRAY[' + ','.join(map(awin.sql, items[0][1])) + ']'
         for start in range(0, len(items), 500):
             values = []
