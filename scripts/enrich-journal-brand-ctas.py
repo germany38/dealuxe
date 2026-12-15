@@ -17,10 +17,15 @@ import os
 import re
 import unicodedata
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import parse_qs, quote_plus, unquote, urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
+
+# Articles imported from partner blogs sometimes have no merchant affiliate link at all.
+# They still get a gold outbound button through the site's Amazon Associates tag, pointed
+# at a search for the article's subject.
+AMAZON_TAG = 'smlux6738210a-20'
 
 GOLD_RE = re.compile(r'<a class="btn btn-gold"[^>]*href="https?://[^"]*"[^>]*>.*?</a>', re.S)
 CTA_VERBS = ('Visit', 'Bekijk', 'Besuch', 'Besuchen', 'Bezoek', 'Bezoeken', 'Visitar', 'Visita', 'Visite',
@@ -107,7 +112,59 @@ EXCLUSIVE_CTA = {
     'Utilities': ('deals-and-smart-shopping', 'Deals'),
     'Wine Spirits': ('food-and-snacks', 'Food'),
     'Green Eco Friendly': ('home-decor', 'Home'),
+    # Education import topics (Carson Dellosa and friends).
+    'Mathematics': ('education-and-classroom', 'Education'),
+    'Reading and comprehension': ('education-and-classroom', 'Education'),
+    'General learning resources': ('education-and-classroom', 'Education'),
+    'Writing and grammar': ('education-and-classroom', 'Education'),
+    'Science and engineering': ('education-and-classroom', 'Education'),
+    'Social studies and geography': ('education-and-classroom', 'Education'),
+    'Phonics and spelling': ('education-and-classroom', 'Education'),
+    'Early learning': ('education-and-classroom', 'Education'),
+    'Assessment and review': ('education-and-classroom', 'Education'),
+    'Homeschool and multi-subject learning': ('education-and-classroom', 'Education'),
+    'World languages': ('education-and-classroom', 'Education'),
+    'Critical thinking and enrichment': ('education-and-classroom', 'Education'),
+    'Faith-based learning': ('education-and-classroom', 'Education'),
+    'Learning games and manipulatives': ('education-and-classroom', 'Education'),
+    'Classroom borders': ('education-and-classroom', 'Education'),
+    'Classroom displays': ('education-and-classroom', 'Education'),
+    'Classroom supplies': ('education-and-classroom', 'Education'),
+    'Furniture': ('home-decor', 'Home'),
+    'Property': ('home-decor', 'Home'),
+    'Lead Gen': ('deals-and-smart-shopping', 'Deals'),
+    'B2B Utility Services': ('deals-and-smart-shopping', 'Deals'),
+    'Erotic': ('deals-and-smart-shopping', 'Deals'),
+    'Journal': ('deals-and-smart-shopping', 'Deals'),
+    'Menswear': ('clothing', 'Fashion'),
+    'Childrenswear': ('clothing', 'Fashion'),
+    'Lingerie': ('clothing', 'Fashion'),
+    'Photos': ('cameras-and-photo', 'Photography'),
+    'Airlines': ('travel-and-connectivity', 'Travel'),
+    'Trains': ('travel-and-connectivity', 'Travel'),
+    'Credit Cards': ('deals-and-smart-shopping', 'Deals'),
+    'Personal Banking': ('deals-and-smart-shopping', 'Deals'),
+    'Coaches': ('sports-and-outdoors', 'Sports'),
 }
+
+# Last resort for articles whose topic is missing from EXCLUSIVE_CTA (or that have no
+# eyebrow at all): guess the PDF category from the article title, falling back to the
+# ever-populated Deals & Smart Shopping category so every article keeps a PDF button.
+PDF_KEYWORDS = (
+    (r'jeweller|jewelry|gemstone|watch', ('jewelry', 'Jewelry')),
+    (r'beauty|skincare|perfume|parfum|fragrance|ayurveda|spa\b', ('hair-and-beauty', 'Beauty')),
+    (r'clothing|wardrobe|fashion|apparel|outfit|wear\b', ('clothing', 'Fashion')),
+    (r'ticket|bowling|concert|attraction|experience', ('tickets-and-experiences', 'Experiences')),
+    (r'travel|flight|car hire|road[- ]trip|vacation|holiday|tour\b|hotel|trip\b', ('travel-and-connectivity', 'Travel')),
+    (r'\bpet\b|\bdog\b|\bcat\b|fence', ('toys-costumes-and-pets', 'Pets & Toys')),
+    (r'wine|coffee|food|snack|espresso', ('food-and-snacks', 'Food')),
+    (r'book|learning|course|education|study|math|reading|phonics', ('education-and-classroom', 'Education')),
+    (r'flower|furniture|interior|decor|bath|home\b|panel', ('home-decor', 'Home')),
+    (r'\bgift\b', ('deals-and-smart-shopping', 'Deals')),
+    (r'tech|computer|smartphone|laptop|vacuum|appliance|printer|glasses|power|energy|battery|security|camera|entertainment|gadget|phone|robot', ('electronics', 'Tech')),
+    (r'crypto|forex|lottery|loteria|finance|credit|cr[eé]dito|expense|bank', ('deals-and-smart-shopping', 'Deals')),
+)
+PDF_FALLBACK = ('deals-and-smart-shopping', 'Deals')
 
 
 def slugify(s):
@@ -191,6 +248,25 @@ def article_category(article):
     return html.unescape(match.group(1)).strip() if match else ''
 
 
+def article_title(article):
+    """The article's own <h1> text, tags stripped."""
+    match = re.search(r'<h1[^>]*>(.*?)</h1>', article, re.S)
+    return html.unescape(re.sub(r'<[^>]+>', '', match.group(1))).strip() if match else ''
+
+
+def pdf_category(article):
+    """(category slug, label) for the article's PDF button: the eyebrow topic when it is
+    mapped, otherwise a keyword guess from the title, otherwise the Deals category."""
+    topic = EXCLUSIVE_CTA.get(article_category(article))
+    if topic:
+        return topic
+    title = article_title(article).lower()
+    for pattern, category in PDF_KEYWORDS:
+        if re.search(pattern, title):
+            return category
+    return PDF_FALLBACK
+
+
 def build_maps():
     shop_slugs = {entry.name for entry in Path('shop/brand').iterdir() if entry.is_dir()}
     names = {}
@@ -244,7 +320,9 @@ def label_compatible(label, brand_slug, names):
 
 
 def resolve(article, art_slug, shop_slugs, names, host_map, merchant_map):
-    links = article_links(article)
+    # The Amazon fallback added by this script is not a merchant link, so ignore it when
+    # re-resolving an article (it would otherwise block the brand lookup below).
+    links = [link for link in article_links(article) if f'tag={AMAZON_TAG}' not in link]
     match = (re.search(r'article-cta">.*?<a\b[^>]*href="([^"]+)"', article, re.S)
              or re.search(r'<p class="cta">.*?<a\b[^>]*href="([^"]+)"', article, re.S))
     affiliate = html.unescape(match.group(1)) if match else (links[0] if links else '')
@@ -259,6 +337,25 @@ def resolve(article, art_slug, shop_slugs, names, host_map, merchant_map):
         candidates = [slug for slug in shop_slugs if art_slug == slug or art_slug.startswith(slug + '-')]
         if candidates:
             brand_slug = max(candidates, key=len)
+    if not brand_slug:
+        # Older reviews name the brand in the title ("Zulily review: ...") even when the
+        # slug carries a tracking suffix, so try the words before the first colon too.
+        lead = article_title(article).split(':')[0]
+        lead = re.sub(r'\s+review$', '', lead.strip(), flags=re.I)
+        candidate = slugify(lead)
+        if candidate in shop_slugs and label_compatible(label, candidate, names):
+            brand_slug = candidate
+    if not brand_slug and not affiliate:
+        # Linkless blog imports: any title word that names a shop directory becomes the
+        # brand (longest match wins), so the article still gets a relevant shop link.
+        tokens = {slugify(t) for t in re.split(r'[^A-Za-z0-9]+', article_title(article)) if len(t) >= 4}
+        for candidate in sorted((t for t in tokens if t in shop_slugs), key=len, reverse=True):
+            if label_compatible(label, candidate, names):
+                brand_slug = candidate
+                break
+    if not affiliate:
+        keywords = quote_plus(' '.join(article_title(article).split(':')[0].split()[:5]))
+        affiliate = f'https://www.amazon.com/s?k={keywords}&tag={AMAZON_TAG}'
     if label:
         brand_name = label
     else:
@@ -267,7 +364,9 @@ def resolve(article, art_slug, shop_slugs, names, host_map, merchant_map):
 
 
 def buttons(affiliate, brand_slug, brand_name, pdf=None):
-    gold_label = f'Visit {brand_name}' if brand_name else 'Visit site'
+    is_amazon = 'amazon.com' in (affiliate or '')
+    gold_label = ('Shop on Amazon' if is_amazon
+                  else f'Visit {brand_name}' if brand_name else 'Visit site')
     black_label = f'Shop for {brand_name}' if brand_name else 'Shop similar deals'
     shop_dir = f'/shop/brand/{brand_slug}/' if brand_slug else '/shop/'
     gold = (f'<a class="btn btn-gold" href="{esc(affiliate)}" target="_blank" rel="sponsored nofollow noopener">'
@@ -297,7 +396,7 @@ def enrich(html_text, art_slug, shop_slugs, names, host_map, merchant_map):
     affiliate, brand_slug, brand_name = resolve(article, art_slug, shop_slugs, names, host_map, merchant_map)
     if not affiliate and not brand_name:
         return html_text, False
-    pdf = EXCLUSIVE_CTA.get(article_category(article))
+    pdf = pdf_category(article)
     gold, black, pdf_html = buttons(affiliate, brand_slug, brand_name, pdf)
 
     # Bottom: reuse an existing call-to-action when the article has one, adding
