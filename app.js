@@ -162,6 +162,14 @@
     });
     return brandsPromise;
   }
+  // Brand slug -> [journal article slug, exclusive PDF category, PDF label].
+  // Built by scripts/shop_brand_ctas.py so every product page can link the
+  // brand's Journal guide and its most applicable Exclusive PDF download.
+  var brandShopPromise;
+  function loadBrandShop() {
+    brandShopPromise = brandShopPromise || fetch('/data/brand-shop.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+    return brandShopPromise;
+  }
 
   if (page === 'shop') {
     var results = $('[data-results]');
@@ -198,7 +206,9 @@
     $('[data-product] img[data-img-slug]').setAttribute('data-img-slug', slug);
     fillImages($('[data-product]'));
     var link = $('[data-product-link]');
+    var record = [];
     detailsFor(slug).then(function (d) {
+      record = d;
       if (d[0]) { $('[data-product-name]').textContent = d[0]; document.title = d[0] + ' — Dealux'; }
       $('[data-product-brand]').textContent = [money(d[1], d[2]), d[3] && 'by ' + d[3]].filter(Boolean).join(' · ');
       if (d[5]) {
@@ -223,6 +233,16 @@
       });
     }).then(function () {
       link.classList.remove('hidden');
+      // The brand's Journal guide sits on top of the brand's own affiliate
+      // outbound link, with the most applicable Exclusive PDF underneath.
+      loadBrandShop().then(function (map) {
+        var entry = map[slugify(record[3] || '')];
+        if (!entry) return;
+        if (entry[0]) link.insertAdjacentHTML('beforebegin',
+          '<a class="btn btn-dark" href="/journal/' + encodeURIComponent(entry[0]) + '/">Read our ' + esc(record[3]) + ' guide →</a>');
+        if (entry[1]) link.insertAdjacentHTML('afterend',
+          '<a class="btn btn-gold" href="/exclusive/?category=' + encodeURIComponent(entry[1]) + '">Get the ' + esc(entry[2]) + ' PDF →</a>');
+      });
     });
   }
 
