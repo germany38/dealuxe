@@ -120,10 +120,20 @@
   var IMG_SHARDS = 64, shards = {};
   function shardOf(slug) { var h = 5381; for (var i = 0; i < slug.length; i++) h = ((h * 33) ^ slug.charCodeAt(i)) >>> 0; return h % IMG_SHARDS; }
   // Product record: [name, price, currency, brand, image, affiliate link]
+  // awin- slugs resolve through the Awin overlays (awin2 holds the newest
+  // imports and wins over awin), everything else through the legacy shards.
   function detailsFor(slug) {
     var n = shardOf(slug);
-    shards[n] = shards[n] || fetch('/data/img/' + n + '.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
-    return shards[n].then(function (map) { return map[slug] || ['', '', '', '', '', '']; });
+    function load(path) {
+      shards[path] = shards[path] || fetch('/data/' + path + '.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+      return shards[path];
+    }
+    function legacy() { return load('img/' + n).then(function (map) { return map[slug] || ['', '', '', '', '', '']; }); }
+    if (slug.indexOf('awin-') !== 0) return legacy();
+    return load('awin2/' + n).then(function (map) {
+      if (map[slug]) return map[slug];
+      return load('awin/' + n).then(function (map) { return map[slug] || legacy(); });
+    });
   }
   function money(price, currency) {
     if (!price) return '';
@@ -162,6 +172,22 @@
     });
     return brandsPromise;
   }
+  // Brand slug -> [journal article slug, exclusive PDF category, PDF label,
+  // brand affiliate link]. Built by scripts/shop_brand_ctas.py so shop pages
+  // can link the brand's Journal guide, its own affiliate link and its most
+  // applicable Exclusive PDF download without rewriting static pages.
+  var brandShopPromise;
+  function loadBrandShop() {
+    brandShopPromise = brandShopPromise || fetch('/data/brand-shop.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+    return brandShopPromise;
+  }
+  function brandCta(name, entry) {
+    var buttons = '';
+    if (entry[0]) buttons += '<a class="btn btn-dark" href="/journal/' + encodeURIComponent(entry[0]) + '/">Read our ' + esc(name) + ' guide →</a>';
+    if (entry[3]) buttons += '<a class="btn btn-gold" href="' + esc(entry[3]) + '" target="_blank" rel="sponsored nofollow noopener">Visit ' + esc(name) + ' →</a>';
+    if (entry[1]) buttons += '<a class="btn btn-gold" href="/exclusive/?category=' + encodeURIComponent(entry[1]) + '">Get the ' + esc(entry[2]) + ' PDF →</a>';
+    return buttons ? '<div class="dx-brand-cta dx-cta-top">' + buttons + '</div>' : '';
+  }
 
   if (page === 'shop') {
     var results = $('[data-results]');
@@ -171,6 +197,18 @@
     var listUrl = results.getAttribute('data-list');
     var source = listUrl ? fetch(listUrl).then(function (r) { return r.json(); }) : null;
     form.q.value = params.get('q') || '';
+    // Brand landing pages: the brand's Journal guide sits on top of its own
+    // affiliate outbound link and the most applicable Exclusive PDF download.
+    var brandMatch = (listUrl || '').match(/brand-([a-z0-9-]+)\.json/);
+    if (brandMatch) {
+      loadBrandShop().then(function (map) {
+        var entry = map[brandMatch[1]];
+        var brandForm = $('.filter-bar');
+        if (!entry || !brandForm || $('.dx-brand-cta', brandForm.parentNode)) return;
+        var buttons = brandCta(titleCase(brandMatch[1].replace(/-/g, ' ')), entry);
+        if (buttons) brandForm.insertAdjacentHTML('beforebegin', buttons);
+      });
+    }
     var run = function () {
       (source || loadProducts()).then(function (all) {
         var q = tokens(form.q.value);
@@ -198,7 +236,9 @@
     $('[data-product] img[data-img-slug]').setAttribute('data-img-slug', slug);
     fillImages($('[data-product]'));
     var link = $('[data-product-link]');
+    var record = [];
     detailsFor(slug).then(function (d) {
+      record = d;
       if (d[0]) { $('[data-product-name]').textContent = d[0]; document.title = d[0] + ' — Dealux'; }
       $('[data-product-brand]').textContent = [money(d[1], d[2]), d[3] && 'by ' + d[3]].filter(Boolean).join(' · ');
       if (d[5]) {
@@ -223,6 +263,16 @@
       });
     }).then(function () {
       link.classList.remove('hidden');
+      // The brand's Journal guide sits on top of the brand's own affiliate
+      // outbound link, with the most applicable Exclusive PDF underneath.
+      loadBrandShop().then(function (map) {
+        var entry = map[slugify(record[3] || '')];
+        if (!entry) return;
+        if (entry[0]) link.insertAdjacentHTML('beforebegin',
+          '<a class="btn btn-dark" href="/journal/' + encodeURIComponent(entry[0]) + '/">Read our ' + esc(record[3]) + ' guide →</a>');
+        if (entry[1]) link.insertAdjacentHTML('afterend',
+          '<a class="btn btn-gold" href="/exclusive/?category=' + encodeURIComponent(entry[1]) + '">Get the ' + esc(entry[2]) + ' PDF →</a>');
+      });
     });
   }
 

@@ -268,9 +268,10 @@ pintrk('page');
   var IMG_SHARDS = 64, shards = {};
   function shardOf(slug) { var h = 5381; for (var i = 0; i < slug.length; i++) h = ((h * 33) ^ slug.charCodeAt(i)) >>> 0; return h % IMG_SHARDS; }
   // Product record: [name, price, currency, brand, image, affiliate link]
-  // Product pages (product === true) check the awin overlay for every slug, because merchant
+  // Product pages (product === true) check the awin overlays for every slug, because merchant
   // feeds such as Fashion Nova are stored there without an "awin-" prefix. Listings only check
-  // it for awin- slugs so they don't download the larger overlay shards.
+  // them for awin- slugs so they don't download the larger overlay shards. data/awin2 holds the
+  // newest imports (scripts/import-awin-slim.py) and wins over the older layers.
   function detailsFor(slug, product) {
     var n = shardOf(slug);
     function load(path) {
@@ -279,7 +280,8 @@ pintrk('page');
       }).catch(function () { delete shards[path]; return {}; }));
     }
     function legacy() { return load('img/' + n).then(function (map) { return map[slug] || []; }); }
-    return (product || slug.indexOf('awin-') === 0) ? load('awin/' + n).then(function (map) { return map[slug] || legacy(); }) : legacy();
+    function recent() { return load('awin/' + n).then(function (map) { return map[slug] || legacy(); }); }
+    return (product || slug.indexOf('awin-') === 0) ? load('awin2/' + n).then(function (map) { return map[slug] || recent(); }) : legacy();
   }
   function money(price, currency) {
     if (!price) return '';
@@ -315,7 +317,7 @@ pintrk('page');
   // ---- Shop: client-side search over the static product index ----
   var productsPromise, awinProductsPromise;
   // Kept in sync with the catalogue by scripts/update-counts.py.
-  var CATALOG_TOTAL = '506k+';
+  var CATALOG_TOTAL = '540k+';
   $$('.header-search input[name=q]').forEach(function (input) { input.placeholder = 'Search ' + CATALOG_TOTAL + ' products'; });
   function readProductList(url) {
     return fetch(url).then(function (r) {
@@ -342,6 +344,22 @@ pintrk('page');
     });
     return brandsPromise;
   }
+  // Brand slug -> [journal article slug, exclusive PDF category, PDF label,
+  // brand affiliate link]. Built by scripts/shop_brand_ctas.py so shop pages
+  // can link the brand's Journal guide, its own affiliate link and its most
+  // applicable Exclusive PDF download without rewriting static pages.
+  var brandShopPromise;
+  function loadBrandShop() {
+    brandShopPromise = brandShopPromise || fetch('/data/brand-shop.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+    return brandShopPromise;
+  }
+  function brandCta(name, entry) {
+    var buttons = '';
+    if (entry[0]) buttons += '<a class="btn btn-dark" href="/journal/' + encodeURIComponent(entry[0]) + '/">Read our ' + esc(name) + ' guide →</a>';
+    if (entry[3]) buttons += '<a class="btn btn-gold" href="' + esc(entry[3]) + '" target="_blank" rel="sponsored nofollow noopener">Visit ' + esc(name) + ' →</a>';
+    if (entry[1]) buttons += '<a class="btn btn-gold" href="/exclusive/?category=' + encodeURIComponent(entry[1]) + '">Get the ' + esc(entry[2]) + ' PDF →</a>';
+    return buttons ? '<div class="dx-brand-cta dx-cta-top">' + buttons + '</div>' : '';
+  }
 
   if (page === 'shop') {
     var results = $('[data-results]');
@@ -355,6 +373,18 @@ pintrk('page');
     var stateCode = (params.get('state') || '').toLowerCase().replace(/[^a-z]/g, '').slice(0, 2);
     var stateRe = stateCode ? new RegExp('-' + stateCode + '-\\d+$') : null;
     document.querySelectorAll('[data-state-chip]').forEach(function (c) { c.classList.toggle('active', c.getAttribute('data-state-chip') === stateCode); });
+    // Brand landing pages: the brand's Journal guide sits on top of its own
+    // affiliate outbound link and the most applicable Exclusive PDF download.
+    var brandMatch = (listUrl || '').match(/brand-([a-z0-9-]+)\.json/);
+    if (brandMatch) {
+      loadBrandShop().then(function (map) {
+        var entry = map[brandMatch[1]];
+        var form = $('.filter-bar');
+        if (!entry || !form || $('.dx-brand-cta', form.parentNode)) return;
+        var buttons = brandCta(titleCase(brandMatch[1].replace(/-/g, ' ')), entry);
+        if (buttons) form.insertAdjacentHTML('beforebegin', buttons);
+      });
+    }
     var shopCount = $('[data-result-count]'), shopMore = $('[data-load-more]'), searchVersion = 0;
     var run = function (full) {
       var version = ++searchVersion;
@@ -398,7 +428,9 @@ pintrk('page');
     $('[data-product] img[data-img-slug]').setAttribute('data-img-slug', slug);
     fillImages($('[data-product]'));
     var link = $('[data-product-link]');
+    var record = [];
     detailsFor(slug, true).then(function (d) {
+      record = d;
       if (d[0]) { $('[data-product-name]').textContent = d[0]; document.title = d[0] + ' — Dealux'; }
       $('[data-product-brand]').textContent = [money(d[1], d[2]), d[3] && 'by ' + d[3]].filter(Boolean).join(' · ');
       if (d[1]) { link.setAttribute('data-value', d[1]); link.setAttribute('data-currency', d[2] || 'USD'); }
@@ -424,6 +456,16 @@ pintrk('page');
       });
     }).then(function () {
       link.classList.remove('hidden');
+      // The brand's Journal guide sits on top of the brand's own affiliate
+      // outbound link, with the most applicable Exclusive PDF underneath.
+      loadBrandShop().then(function (map) {
+        var entry = map[slugify(record[3] || '')];
+        if (!entry) return;
+        if (entry[0]) link.insertAdjacentHTML('beforebegin',
+          '<a class="btn btn-dark" href="/journal/' + encodeURIComponent(entry[0]) + '/">Read our ' + esc(record[3] || 'the brand') + ' guide →</a>');
+        if (entry[1]) link.insertAdjacentHTML('afterend',
+          '<a class="btn btn-gold" href="/exclusive/?category=' + encodeURIComponent(entry[1]) + '">Get the ' + esc(entry[2]) + ' PDF →</a>');
+      });
     });
   }
 

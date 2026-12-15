@@ -283,7 +283,7 @@ def build_maps():
         names.setdefault(slug, slug.replace('-', ' ').title())
     host_map = {}
     merchant_map = {}
-    for path in glob.glob('data/awin/*.json') + glob.glob('data/img/*.json'):
+    for path in glob.glob('data/awin2/*.json') + glob.glob('data/awin/*.json') + glob.glob('data/img/*.json'):
         for slug, record in json.load(open(path, encoding='utf-8')).items():
             if len(record) < 6:
                 continue
