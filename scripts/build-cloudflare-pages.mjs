@@ -28,13 +28,16 @@ const MAX_FILES = PAID ? 99000 : 19900; // Plan limits are 100,000 / 20,000; kee
 // edge-caches that HTML for an hour so repeat visits don't re-hit Netlify.
 // BASE_PROXIED is always forwarded on the free plan. If the deploy would still exceed the free-plan
 // file limit, the lowest-traffic sections in PROXY_ORDER are forwarded one by one until it fits, so a
-// growing site never fails the build. The Journal, Shop and other content stay as free static files.
+// growing site never fails the build. The Journal joined them when the Awin article imports pushed the
+// site past the limit: its pages are static on Netlify and edge-cached for an hour, so readers still
+// get every article (Shop, tickets and /data stay as real files because Cloudflare's own Functions read
+// the data shards with env.ASSETS.fetch, which only sees files published with the deploy).
 // /exclusive/, /deals/ and /videos/ are no longer forwarded: their detail pages live in data
 // shards and are rendered by Cloudflare Functions (functions/exclusive/[slug].js,
 // functions/deals/[slug].js, functions/deals/promotions/[store].js, functions/videos/[slug].js),
 // so they stay up even when the Netlify origin is down.
 const BASE_PROXIED = PAID ? [] : [];
-const PROXY_ORDER = PAID ? [] : ['jobs', 'entradas'];
+const PROXY_ORDER = PAID ? [] : ['jobs', 'entradas', 'journal'];
 
 // Never published on Cloudflare: private, build-only or tooling files.
 const PRIVATE = new Set([
