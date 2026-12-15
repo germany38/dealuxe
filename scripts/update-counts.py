@@ -89,16 +89,8 @@ def main():
     h = open(p, encoding='utf-8').read()
     h = re.sub(r"var CATALOG_TOTAL = '[^']*';", f"var CATALOG_TOTAL = '{k_label}';", h, count=1)
     open(p, 'w', encoding='utf-8').write(h)
-    # The shared script refreshes the header search label at runtime, but the
-    # static markup on every page should carry the same "###k+" product count.
-    search_re = re.compile(r'placeholder="Search [\d,]+k?\+? products')
-    for path in Path('.').rglob('*.html'):
-        if path.parts[0].startswith('.'):
-            continue
-        h = path.read_text(encoding='utf-8')
-        h2 = search_re.sub(f'placeholder="Search {k_label} products', h)
-        if h2 != h:
-            path.write_text(h2, encoding='utf-8')
+    # The shared script refreshes the header search label at runtime on every
+    # page, so the thousands of static pages are never rewritten for a count.
     print(f'{products:,} products, {nb:,} brands, {articles:,} articles')
 
 
