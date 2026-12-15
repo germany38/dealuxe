@@ -1,0 +1,43 @@
+/* Travel desk: a warm editorial layer over Dealux's existing dark catalogue. */
+.travel-page { padding-bottom: 4rem; }
+.travel-hero { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 2rem; align-items: end; padding: 4.5rem 0 3rem; border-bottom: 1px solid var(--line); }
+.travel-hero h1 { max-width: 760px; font-size: clamp(2.3rem, 6vw, 4.8rem); letter-spacing: -.04em; }
+.travel-lede { max-width: 650px; color: var(--muted); font-size: 1.1rem; }
+.travel-hero-note { border-left: 2px solid var(--gold); padding: .5rem 0 .5rem 1rem; color: var(--muted); display: grid; gap: .1rem; }
+.travel-stat { color: var(--text); font-size: 2rem; font-weight: 700; letter-spacing: -.04em; }
+.travel-hero-note small { font-size: .76rem; margin-top: .35rem; }
+.travel-copy { display: grid; grid-template-columns: minmax(220px, .8fr) 1.2fr; gap: 2rem; padding: 2.5rem 0 1rem; }
+.travel-copy h2 { margin: .3rem 0; display: block; font-size: 1.55rem; }
+.travel-copy p { color: var(--muted); margin: .3rem 0; }
+.travel-categories { display: flex; gap: .5rem; overflow-x: auto; padding: 1rem 0 1.5rem; scrollbar-width: thin; }
+.travel-categories button { white-space: nowrap; border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px; padding: .65rem 1rem; font: inherit; cursor: pointer; }
+.travel-categories button:hover, .travel-categories button[aria-pressed=true] { border-color: var(--gold); background: rgba(212,168,83,.12); color: var(--gold-hi); }
+.travel-browser { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 2rem; align-items: start; }
+.travel-filters { position: sticky; top: 84px; background: rgba(28,27,34,.72); border: 1px solid var(--line); border-radius: 16px; padding: 1rem; }
+.travel-filters label { display: grid; gap: .35rem; color: var(--muted); font-size: .8rem; }
+.travel-search-label { margin-bottom: .85rem; color: var(--text) !important; font-size: .9rem !important; }
+.travel-filter-grid { display: grid; gap: .65rem; }
+.travel-filter-grid input, .travel-filter-grid select, .travel-search-label input { box-sizing: border-box; font-size: .85rem; }
+.travel-disclosure { border-top: 1px solid var(--line); padding-top: .8rem; margin: 1rem 0 0; color: var(--muted); font-size: .76rem; line-height: 1.5; }
+.travel-results-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 42px; }
+.travel-results-head p { margin: 0; }
+.travel-reset { font-size: .8rem; padding: .4rem .7rem; }
+.travel-route-note { background: rgba(212,168,83,.09); border-left: 2px solid var(--gold); color: var(--muted); padding: .7rem .85rem; margin: .5rem 0 1rem; font-size: .86rem; }
+.travel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 1rem; }
+.travel-card { padding: 0; overflow: hidden; min-width: 0; }
+.travel-card-media { display: block; aspect-ratio: 1.6; background: #24232a; overflow: hidden; }
+.travel-card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease; }
+.travel-card:hover .travel-card-media img { transform: scale(1.035); }
+.travel-card-body { display: flex; flex-direction: column; gap: .42rem; padding: 1rem; min-height: 220px; }
+.travel-card h3 { font-size: 1.02rem; line-height: 1.3; }
+.travel-card-route { color: var(--gold-hi); font-size: .84rem; }
+.travel-card-desc { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: .82rem; }
+.travel-card-meta { display: flex; flex-wrap: wrap; gap: .35rem .6rem; color: var(--muted); font-size: .78rem; }
+.travel-card-price { color: var(--text); font-weight: 700; font-size: 1.05rem; }
+.travel-card-actions { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.travel-card-actions .btn { font-size: .84rem; padding: .5rem .7rem; }
+.travel-more { display: block; margin: 1.5rem auto 0; }
+.travel-empty { text-align: center; border: 1px dashed var(--line); padding: 2.5rem 1rem; margin-top: 1rem; color: var(--muted); }
+.travel-empty h2 { display: block; margin: 0 0 .4rem; color: var(--text); }
+@media (max-width: 800px) { .travel-hero, .travel-copy, .travel-browser { grid-template-columns: 1fr; } .travel-hero { padding-top: 3rem; } .travel-hero-note { border-left: 0; border-top: 1px solid var(--gold); padding: .8rem 0 0; } .travel-filters { position: static; } }
+@media (max-width: 520px) { .travel-grid { grid-template-columns: 1fr; } .travel-card-body { min-height: 0; } .travel-results-head { align-items: flex-start; } }

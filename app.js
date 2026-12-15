@@ -437,3 +437,80 @@
   }
 })();
 // === END OF DEALUX SITE-WIDE PROMO SIDEBAR ===
+
+// Keep the new travel desk visible in the existing shared navigation without
+// duplicating edits across the site's many generated/static HTML pages.
+(function () {
+  var navs = document.querySelectorAll('.main-nav');
+  Array.prototype.forEach.call(navs, function (nav) {
+    if (!nav.querySelector('a[href="/travel/"]')) {
+      var link = document.createElement('a'); link.href = '/travel/'; link.textContent = 'Travel';
+      nav.insertBefore(link, nav.firstElementChild);
+    }
+  });
+  if (document.body.getAttribute('data-page') === 'brands') {
+    var heading = document.querySelector('main h1');
+    if (heading) {
+      var section = document.createElement('section');
+      section.className = 'card dx-travel-crosslink';
+      section.innerHTML = '<span class="eyebrow">Travel partners</span><h2>Compare the practical parts of a trip</h2><p class="muted">Airport transfers, eSIMs, stays, parking and experiences from Dealux travel partners.</p><a class="btn btn-gold" href="/travel/">Browse travel listings →</a>';
+      heading.insertAdjacentElement('afterend', section);
+    }
+  }
+})();
+
+// === DEALUX TRAVEL DESK ===
+(function () {
+  'use strict';
+  if (document.body.getAttribute('data-page') !== 'travel') return;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var money = function (p, c) { if (p === '' || p == null) return ''; try { return Number(p).toLocaleString('en-US', { style: 'currency', currency: c || 'USD' }); } catch (e) { return p + ' ' + c; } };
+  var cats = [['', 'All travel'], ['airport-transfers', 'Airport Transfers'], ['travel-esims', 'Travel eSIMs'], ['vacation-rentals', 'Vacation Rentals'], ['tours-experiences', 'Tours & Experiences'], ['safaris-adventures', 'Safaris & Adventures'], ['airport-parking', 'Airport Parking'], ['accessible-transportation', 'Accessible Transportation']];
+  var advertisers = ['Airport Transfer Portal', 'eSIMania.com - Buy eSIM for International Travel', 'Plan B Rentals', 'Booking Radar', 'Compare Parking Prices UK', 'AML Travel and Tours', 'Cloud of Goods US', 'Turnaa eSIM', 'Willow Parking Ltd'];
+  var form = $('[data-travel-form]'), results = $('[data-travel-results]'), count = $('[data-travel-count]'), more = $('[data-travel-more]'), empty = $('[data-travel-empty]'), indexPromise, records = {}, current = [], shown = 0, pageSize = 24;
+  function loadIndex() { return indexPromise || (indexPromise = fetch('/data/travel/search-index.json').then(function (r) { return r.json(); })); }
+  function loadChunks(items) {
+    var wanted = {}, jobs = [];
+    items.forEach(function (item) { var key = item[1] + '-' + String(item[2]).padStart(3, '0'); if (!wanted[key]) { wanted[key] = 1; jobs.push(fetch('/data/travel/' + key + '.json').then(function (r) { return r.json(); }).then(function (list) { list.forEach(function (v) { records[v[0]] = { id: v[0], category: v[1], name: v[2], advertiser: v[3], destination: v[4], route: v[5], description: v[6], price: v[7], currency: v[8], image: v[9], vehicle: v[10], link: v[11] }; }); })); } });
+    return Promise.all(jobs);
+  }
+  function setupOptions(index) {
+    var a = $('[data-travel-advertisers]'); advertisers.forEach(function (name) { a.insertAdjacentHTML('beforeend', '<option>' + esc(name) + '</option>'); });
+    ['USD', 'GBP', 'EUR'].forEach(function (currency) { $('[data-travel-currencies]').insertAdjacentHTML('beforeend', '<option>' + currency + '</option>'); });
+    var catsEl = $('[data-travel-categories]'); cats.forEach(function (c) { catsEl.insertAdjacentHTML('beforeend', '<button type="button" data-category="' + c[0] + '" aria-pressed="' + (!c[0] ? 'true' : 'false') + '">' + c[1] + '</button>'); });
+    catsEl.addEventListener('click', function (e) { if (!e.target.matches('button')) return; form.category = e.target.getAttribute('data-category'); Array.prototype.forEach.call(catsEl.children, function (b) { b.setAttribute('aria-pressed', b === e.target ? 'true' : 'false'); }); run(); });
+  }
+  function card(r) {
+    var price = r.price ? money(r.price, r.currency) : 'View available stays';
+    var label = r.category === 'travel-esims' ? 'Get eSIM' : r.category === 'vacation-rentals' ? 'View stays' : r.category === 'airport-parking' ? 'View parking' : r.category === 'accessible-transportation' ? 'View rental' : r.category === 'tours-experiences' || r.category === 'safaris-adventures' ? 'View experience' : 'Book now';
+    var media = r.image ? '<span class="travel-card-media"><img loading="lazy" decoding="async" src="' + esc(r.image) + '" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>' : '';
+    return '<article class="card travel-card">' + media + '<div class="travel-card-body"><span class="eyebrow">' + esc(r.advertiser) + '</span>' + (r.route ? '<div class="travel-card-route">' + esc(r.route) + '</div>' : '') + '<h3>' + esc(r.name) + '</h3><p class="travel-card-desc">' + esc(r.description) + '</p><div class="travel-card-meta">' + (r.destination ? '<span>' + esc(r.destination) + '</span>' : '') + (r.vehicle ? '<span>' + esc(r.vehicle) + '</span>' : '') + '</div><div class="travel-card-actions"><strong class="travel-card-price">' + esc(price) + '</strong><a class="btn btn-gold" href="' + esc(r.link) + '" target="_blank" rel="sponsored nofollow noopener">' + label + ' →</a></div></div></article>';
+  }
+  function readFilters() { return { q: (form.q.value || '').toLowerCase().trim().split(/\s+/).filter(Boolean), category: form.category || '', advertiser: form.advertiser.value, vehicle: form.vehicle.value.toLowerCase(), currency: form.currency.value, min: Number(form.min.value), max: Number(form.max.value), sort: form.sort.value }; }
+  function run() {
+    var f = readFilters();
+    loadIndex().then(function (index) {
+      var matches = index.filter(function (item) { return (!f.category || item[1] === f.category) && (!f.advertiser || item[3].indexOf(f.advertiser.toLowerCase()) !== -1) && f.q.every(function (word) { return item[3].indexOf(word) !== -1; }); });
+      count.textContent = matches.length.toLocaleString() + ' listings';
+      var note = $('[data-route-note]'); note.classList.toggle('hidden', f.category !== 'airport-transfers');
+      // Keep the default browse light. A query or filter narrows the chunk set before details load.
+      var limited = matches.slice(0, 480);
+      loadChunks(limited).then(function () {
+        var items = limited.map(function (item) { return records[item[0]]; }).filter(Boolean).filter(function (r) { return (!f.vehicle || (r.vehicle || '').toLowerCase() === f.vehicle) && (!f.currency || r.currency === f.currency) && (!f.min || (Number(r.price) || 0) >= f.min) && (!f.max || (Number(r.price) || 0) <= f.max); });
+        if (f.sort === 'name') items.sort(function (a, b) { return a.name.localeCompare(b.name); });
+        if (f.sort === 'price-asc' || f.sort === 'price-desc') items.sort(function (a, b) { if (a.currency !== b.currency) return a.currency.localeCompare(b.currency); var delta = (Number(a.price) || Infinity) - (Number(b.price) || Infinity); return f.sort === 'price-desc' ? -delta : delta; });
+        current = items; shown = 0; results.innerHTML = ''; empty.classList.toggle('hidden', !items.length); more.classList.toggle('hidden', !items.length); renderMore();
+        var vehicles = {}; items.forEach(function (r) { if (r.vehicle) vehicles[r.vehicle] = 1; });
+        var vehicleSelect = $('[data-travel-vehicles]'), selected = vehicleSelect.value; vehicleSelect.innerHTML = '<option value="">All types</option>' + Object.keys(vehicles).sort().map(function (v) { return '<option>' + esc(v) + '</option>'; }).join(''); vehicleSelect.value = selected;
+      });
+    }).catch(function () { count.textContent = 'Travel listings are temporarily unavailable.'; });
+  }
+  function renderMore() { results.insertAdjacentHTML('beforeend', current.slice(shown, shown + pageSize).map(card).join('')); shown += pageSize; more.classList.toggle('hidden', shown >= current.length); }
+  form.category = '';
+  loadIndex().then(setupOptions).then(run);
+  form.addEventListener('submit', function (e) { e.preventDefault(); run(); });
+  form.addEventListener('input', function () { clearTimeout(form._timer); form._timer = setTimeout(run, 180); });
+  $('[data-travel-more]').addEventListener('click', renderMore);
+  $('[data-travel-reset]').addEventListener('click', function () { form.reset(); form.category = ''; Array.prototype.forEach.call($('[data-travel-categories]').children, function (b, i) { b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false'); }); run(); });
+})();
