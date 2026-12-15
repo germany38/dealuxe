@@ -126,7 +126,10 @@ def write_migration(items, brand, merchant, mid):
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M%S')
     parts = list(range(0, len(payload), 8000))
     for part, start in enumerate(parts, 1):
-        name = f'{stamp}_import_awin_slim_{fingerprint}_part{part}of{len(parts)}.sql'
+        # Each migration file needs a unique migration number (its leading timestamp),
+        # so split parts get consecutive seconds.
+        part_stamp = f'{int(stamp) + part - 1:014d}'
+        name = f'{part_stamp}_import_awin_slim_{fingerprint}_part{part}of{len(parts)}.sql'
         with (Path('netlify/database/migrations') / name).open('x', encoding='utf-8') as stream:
             if part == 1:
                 stream.write(f'-- {brand} catalog CSV (Awin merchant {mid}).\n')
@@ -245,7 +248,10 @@ def sitemaps(slugs, pages):
             index.write_text(xml, encoding='utf-8')
     shop = Path('sitemap-shop.xml')
     xml = shop.read_text(encoding='utf-8')
-    add = ''.join(f'<url><loc>{cj.SITE}{url}</loc></url>\n' for url in pages if f'<loc>{cj.SITE}{url}</loc>' not in xml)
+    # pages may already carry the site origin (publish() returns absolute URLs).
+    add = ''.join(f'<url><loc>{url}</loc></url>\n'
+                  for url in (url if url.startswith(cj.SITE) else cj.SITE + url for url in pages)
+                  if f'<loc>{url}</loc>' not in xml)
     if add:
         shop.write_text(xml.replace('</urlset>', add + '</urlset>'), encoding='utf-8')
 
