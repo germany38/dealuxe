@@ -4,14 +4,19 @@
 Usage:
   node scripts/generate-awin-journal.mjs data/journal-imports/<run>/generation-queue.csv --limit=10
   node scripts/generate-awin-journal.mjs data/journal-imports/<run>/generation-queue.csv --generate [--concurrency=8] [--model=gemini-3.5-flash-lite]
+  node scripts/generate-awin-journal.mjs data/journal-imports/<run>/generation-queue.csv --generate --no-ai [--limit=N] [--concurrency=N]
 
-Uses the Netlify AI Gateway (injected env vars), saves progress after every
+Uses the Netlify AI Gateway (injected env vars) unless --no-ai is passed: that mode builds
+deterministic template articles from the merchant facts alone (see journal-templates.mjs) and
+consumes zero AI credits, so journal generation never stalls on an empty credit balance.
+Saves progress after every
 article to checkpoint.jsonl (safe to re-run; completed advertisers are skipped),
 validates word counts and the AWIN affiliate URL, and exports review CSV batches
 under the 9.98 MB chunk limit. No deployment is performed.
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { templateArticle } from './journal-templates.mjs';
 
 const args = process.argv.slice(2);
 const input = args.find((x) => !x.startsWith('--'));
@@ -25,6 +30,7 @@ const limit = Number(opt('limit', '0'));
 const concurrency = Math.max(1, Number(opt('concurrency', '8')));
 const model = opt('model', 'gemini-3.5-flash-lite');
 const checkpoint = path.join(out, 'checkpoint.jsonl');
+const noAI = args.includes('--no-ai');
 
 const parseCSV = (text) => {
   text = text.replace(/^\uFEFF/, '');
@@ -106,10 +112,13 @@ const pending = candidates.filter((r) => !completed.has(r.advertiserId)).slice(0
 console.log(`To generate: ${pending.length}${args.includes('--generate') ? '' : ' (dry run — no API requests)'}`);
 if (!args.includes('--generate')) process.exit(0);
 
-const gateway = process.env.NETLIFY_AI_GATEWAY_URL.replace(/\/$/, '');
-const key = process.env.NETLIFY_AI_GATEWAY_KEY;
-if (!gateway || !key) throw Error('AI Gateway env vars missing');
-const endpoint = `${gateway}/openai/v1/chat/completions`;
+let gateway = null, key = null, endpoint = null;
+if (!noAI) {
+  gateway = process.env.NETLIFY_AI_GATEWAY_URL?.replace(/\/$/, '');
+  key = process.env.NETLIFY_AI_GATEWAY_KEY;
+  if (!gateway || !key) throw Error('AI Gateway env vars missing (or rerun with --no-ai for the zero-credit template mode)');
+  endpoint = `${gateway}/openai/v1/chat/completions`;
+}
 
 function factsFor(r) {
   const locale = LOCALES[r.primaryRegion] || 'en';
@@ -190,19 +199,26 @@ async function worker(id) {
     const url = `https://www.awin1.com/cread.php?awinmid=${r.advertiserId}&awinaffid=2893129`;
     if (!AFF_RE.test(url)) { failures.push([r.advertiserId, 'bad_affiliate_url']); failed++; continue; }
     let attempt = 0, article = null, wc = 0;
-    while (attempt < 4 && !article) {
-      attempt++;
-      try {
-        const minWords = attempt <= 1 ? '420-650' : '500-650';
-        article = await callAI(facts, minWords, AbortSignal.timeout(180000));
-        const text = article.sections.flatMap((s) => [s.heading, ...(s.paragraphs || []), ...(s.bullets || [])]).join(' ');
-        wc = wordcount(text, facts.locale);
-        if (wc < 250 || wc > 3000) { console.log(`[${r.advertiserId}] word count ${wc} outside 250-3000 (attempt ${attempt})`); article = null; continue; }
-        if (wc < 350 && attempt === 1) { article = null; continue; }
-      } catch (e) {
-        article = null;
-        if (!e.retryable && attempt >= 3) break;
-        await new Promise((s) => setTimeout(s, attempt * 5000));
+    if (noAI) {
+      attempt = 1;
+      article = templateArticle(facts);
+      wc = wordcount(article.sections.flatMap((s) => [s.heading, ...(s.paragraphs || []), ...(s.bullets || [])]).join(' '), facts.locale);
+      if (wc < 100 || wc > 3000) { failures.push([r.advertiserId, `template_word_count_${wc}`]); failed++; console.log(`[${r.advertiserId}] template word count ${wc} outside 100-3000`); continue; }
+    } else {
+      while (attempt < 4 && !article) {
+        attempt++;
+        try {
+          const minWords = attempt <= 1 ? '420-650' : '500-650';
+          article = await callAI(facts, minWords, AbortSignal.timeout(180000));
+          const text = article.sections.flatMap((s) => [s.heading, ...(s.paragraphs || []), ...(s.bullets || [])]).join(' ');
+          wc = wordcount(text, facts.locale);
+          if (wc < 250 || wc > 3000) { console.log(`[${r.advertiserId}] word count ${wc} outside 250-3000 (attempt ${attempt})`); article = null; continue; }
+          if (wc < 350 && attempt === 1) { article = null; continue; }
+        } catch (e) {
+          article = null;
+          if (!e.retryable && attempt >= 3) break;
+          await new Promise((s) => setTimeout(s, attempt * 5000));
+        }
       }
     }
     if (!article) {
@@ -238,7 +254,7 @@ async function worker(id) {
       source_url: r.displayUrl,
       keywords: Array.isArray(article.keywords) ? article.keywords.slice(0, 12) : [],
       cta_label: article.cta_label || (CTA[facts.locale] || CTA.en).replace('{b}', facts.brand),
-      publication_status: 'generated_pending_review',
+      publication_status: noAI ? 'template_pending_review' : 'generated_pending_review',
       generated_at: new Date().toISOString(),
     };
     fs.appendFileSync(checkpoint, JSON.stringify(record) + '\n');
