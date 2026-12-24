@@ -682,10 +682,11 @@ pintrk('page');
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
 
-// Partner row: four compact sponsor boxes (AWIN, Gumroad, Monetag, Takefluence)
+// Partner row: three compact sponsor boxes (AWIN, Gumroad, Takefluence)
 // shown on every page as a static (in-flow, non-floating) row directly below the white
 // partner-logo strip, so they're on screen as the page opens. Each whole box is one link; the
-// longer description is kept as its hover tooltip to keep the row short. The
+// longer description is kept as its hover tooltip to keep the row short. The Monetag box was
+// replaced by the Monarch Money sidebar card injected further down. The
 // Bulent Labs QA product row stays above the footer on Journal, Shop, Tutoring and Tickets pages.
 (function () {
   var m = location.pathname.match(/^\/(jobs|journal|shop|tickets|tutors)(\/|$)/);
@@ -704,9 +705,6 @@ pintrk('page');
     ['Gumroad', 'Gumroad · Digital products', 'Gumroad: Shop for digital products today!',
       'Discover ebooks, courses, templates, software and more from independent creators.',
       'https://gumroad.com/discover?a=938737555', 'Discover on Gumroad →'],
-    ['Monetag', 'Monetag · Publishers', 'Join Monetag and Monetize your Projects!',
-      'Turn your website, app or blog traffic into revenue with Monetag ad formats.',
-      'https://monetag.com/?ref_id=tpAC', 'Join Monetag →'],
     ['Takefluence', 'Takefluence · Creators', 'Turn Your Influence Into Income',
       'From personal profiles to themed pages — monetize with Takefluence. No matter the platform or following.',
       'https://takefluence.com/?ref=DLOOA', 'Join Takefluence →']
@@ -721,7 +719,7 @@ pintrk('page');
     if (document.querySelector('.dx-partner-rails')) return;
     var css = document.createElement('style');
     css.textContent =
-      '.dx-partner-rails{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:1240px;margin:.6rem auto;padding:0 16px}' +
+      '.dx-partner-rails{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:1240px;margin:.6rem auto;padding:0 16px}' +
       '@media(max-width:900px){.dx-partner-rails{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.dx-partner-rails{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
       '.dx-partner-rail{display:contents}' +
       '.dx-partner-rails .dx-partner-card{display:flex;flex-direction:column;gap:3px;margin:0;padding:8px 10px;text-decoration:none;color:inherit;min-width:0}' +
@@ -897,6 +895,19 @@ pintrk('page');
   function mount() {
     var main = document.querySelector('main');
     if (!main || document.querySelector('.dx-page-layout')) return;
+    if (!document.getElementById('dx-monarch-css')) {
+      var mcss = document.createElement('style');
+      mcss.id = 'dx-monarch-css';
+      mcss.textContent =
+        '.dx-monarch-card{padding:.9rem;background:linear-gradient(160deg,rgba(49,91,202,.14),rgba(200,152,42,.12));border:1px solid var(--gold)}' +
+        '.dx-monarch-card h3{margin:.15rem 0 .3rem}' +
+        '.dx-monarch-card .dx-mm-benefits{list-style:none;padding:0;margin:.4rem 0;font-size:.78rem;color:var(--muted)}' +
+        '.dx-monarch-card .dx-mm-benefits li{padding-left:1rem;position:relative}' +
+        '.dx-monarch-card .dx-mm-benefits li::before{content:"\\2713";position:absolute;left:0;color:var(--gold)}' +
+        '.dx-monarch-card .btn{display:block;text-align:center;margin-top:.5rem}' +
+        '.dx-monarch-card .dx-mm-note{display:block;margin-top:.45rem;font-size:.68rem;color:var(--muted);text-align:center}';
+      document.head.appendChild(mcss);
+    }
     var offers = [
       ['Amazon', '$100 Amazon Gift Card', 'Put your next find on your wish list. Explore this gift card offer and see how to qualify.', 'Explore Amazon offer', 'afflat3d3.com', '30186', '3861243B15C528E8F34A10BE3001932D', '34147'],
       ['Walmart', '$100 Walmart Gift Card', 'Make room for everyday essentials. See the steps and requirements for this gift card offer.', 'Explore Walmart offer', 'afflat3d2.com', '30189', '86F35F35B788929BF6AFDF16FC06BB9E', '34150'],
@@ -940,6 +951,24 @@ pintrk('page');
     if (partners) right.appendChild(partners);
     var partnerCards = document.querySelector('.dx-partner-rails');
     if (partnerCards) left.insertBefore(partnerCards, left.firstChild);
+    // Monarch Money budgeting app — replaces the Monetag partner box. Pinned as the very first
+    // card of the first static sidebar on every page (left rail; on Shop pages, the top of the
+    // merged right rail), ahead of the partner row and the offer cards.
+    var monarch = document.createElement('aside');
+    monarch.className = 'card promo-card side-banner dx-monarch-card';
+    monarch.setAttribute('aria-label', 'Monarch Money budgeting app');
+    monarch.innerHTML =
+      '<span class="eyebrow">Monarch Money · Budgeting</span>' +
+      '<h3>Budget well with Monarch Money</h3>' +
+      '<p class="muted">See every account, budget, goal and subscription in one dashboard — and make every dollar intentional.</p>' +
+      '<ul class="dx-mm-benefits">' +
+        '<li><b>7-day free trial</b> — explore every feature free</li>' +
+        '<li>Then $8/month unless you cancel</li>' +
+        '<li>Budgets, goals, cash flow &amp; net worth in one place</li>' +
+      '</ul>' +
+      '<a class="btn btn-gold" href="https://monarchmoneycreator.sjv.io/NGZyx2" target="_blank" rel="sponsored noopener">Start your free trial &rarr;</a>' +
+      '<small class="dx-mm-note">Sponsored · Cancel before your trial ends to avoid the subscription.</small>';
+    left.insertBefore(monarch, left.firstChild);
     var journalLayout = /^\/journal\/[^/]+/.test(location.pathname) &&
       main.querySelector(':scope > .post-layout-3');
     if (journalLayout && mountJournalRails(journalLayout, left, right)) return;
@@ -951,6 +980,7 @@ pintrk('page');
       if (shopSide) extras = Array.from(shopSide.children).filter(function (el) { return !el.matches('a.side-link, details'); });
       main.querySelectorAll('aside.product-flexjobs, aside.product-temu').forEach(function (el) { el.removeAttribute('style'); extras.push(el); });
       right.prepend.apply(right, extras.concat(Array.from(left.children)));
+      right.prepend(monarch);
       layout.classList.add('dx-shop-page');
       main.parentNode.insertBefore(layout, main);
       layout.append(main, right);
@@ -1134,6 +1164,25 @@ pintrk('page');
     var anchor = document.querySelector('.partner-strip');
     if (anchor) anchor.insertAdjacentElement('afterend', box);
     else (document.querySelector('main') || document.body).appendChild(box);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+})();
+
+// Keep the Monarch Money card as the first card of the first static sidebar. The Hero Wars and
+// StoreClaw cards above pin themselves to the top of the right rail after the layout is built,
+// so this final pass re-pins Monarch ahead of them (left rail everywhere; the merged right rail
+// on Shop pages; the Journal article rail keeps it as its featured card).
+(function () {
+  function mount() {
+    var m = document.querySelector('.dx-monarch-card');
+    if (!m || /^\/journal\/[^/]+/.test(location.pathname)) return;
+    var shopPage = /^\/(shop|brands|digistore24-exclusives)(\/|$)/.test(location.pathname);
+    var side = shopPage ? document.querySelector('.dx-static-right') : document.querySelector('.dx-static-left');
+    if (!side) side = document.querySelector('.dx-static-right') ||
+      document.querySelector('.post-sidebar:not(.post-sidebar-left)') ||
+      document.querySelector('.shop-layout > aside.sidebar');
+    if (side && side.firstElementChild !== m) side.insertBefore(m, side.firstChild);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
