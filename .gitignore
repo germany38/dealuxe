@@ -9,3 +9,11 @@ node_modules/
 # Python bytecode caches (keep pull requests small)
 __pycache__/
 *.pyc
+
+# ConvertSocial resolve cache (local)
+.cache/
+
+# GitHub only serves .github/workflows (CI); anything else that ends up under
+# .github/ is an accidental copy of the site and would bloat every clone/pull.
+.github/*
+!.github/workflows/
