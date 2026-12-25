@@ -1,0 +1,407 @@
+{
+  "version": 1,
+  "note": "Explicit brand -> destination URL pairs for ConvertSocial-only journal articles. The store domain does not always contain the brand name, so these are matched by exact IRI instead of by domain. Deeplinks are resolved at build time and cached in .cache/convertsocial-links.json.",
+  "generatedAt": "2026-12-25T23:15:49.750Z",
+  "brands": [
+    {
+      "brand": "BloomChic",
+      "iri": "https://bloomchic.com/collections/best-sellers-1"
+    },
+    {
+      "brand": "Bluetti",
+      "iri": "https://www.bluettipower.com/products/bluetti-x30-297wh-cpap-power-bank"
+    },
+    {
+      "brand": "FLEXTAIL",
+      "iri": "https://www.flextail.com/products/zero-lantern-56g-uitralight-2-in-1-camping-lantern"
+    },
+    {
+      "brand": "Geekbuying",
+      "iri": "https://de.geekbuying.com/item/Ninkear-M7-Mini-PC-Intel-Core-i7-1185G7-16GB-DDR4-RAM-512GB-SSD-10004585.html"
+    },
+    {
+      "brand": "Jackery",
+      "iri": "https://uk.jackery.com/products/solarvault-3-pro-solar-battery-storage?variant=64621415006585"
+    },
+    {
+      "brand": "JOOLA",
+      "iri": "https://joola.de/collections/bundles?utm_source=AWIN&utm_medium=Text&utm_campaign=Standard"
+    },
+    {
+      "brand": "Momcozy",
+      "iri": "https://uk.momcozy.com/products/momcozy-clickgo-lightweight-stroller"
+    },
+    {
+      "brand": "Retrolife",
+      "iri": "https://retrolifeplayer.com/collections/belt-drive-turntable"
+    },
+    {
+      "brand": "SIRUI",
+      "iri": "https://store.sirui.com/collections/lens"
+    },
+    {
+      "brand": "TWOPAGES",
+      "iri": "https://twopagescurtains.com/products/andy-100-cotton-drapery-pleated?variant=48170717086007"
+    },
+    {
+      "brand": "Wowangel",
+      "iri": "https://wowangel.com/collections/straight-hair-wigs?utm_source=shareasale&utm_medium=affiliate&utm_campaign=shd_deal"
+    },
+    {
+      "brand": "MOMMED",
+      "iri": "https://mommed.com/collections/baby-scale/products/mommed-baby-scale-24inch"
+    },
+    {
+      "brand": "WUBEN LIGHT",
+      "iri": "https://www.wubenlight.com/products/e7-best-rechargeable-hunting-led-headlamp-1800-lumens"
+    },
+    {
+      "brand": "ARZOPA",
+      "iri": "https://www.arzopa.com"
+    },
+    {
+      "brand": "Fytoo",
+      "iri": "https://www.fytoo.com/?utm_source=affiliate&utm_medium=shareasale&utm_campaign=sas10"
+    },
+    {
+      "brand": "HCALORY",
+      "iri": "https://hcalory.com"
+    },
+    {
+      "brand": "Hollyland",
+      "iri": "https://eu.hollyland.com"
+    },
+    {
+      "brand": "LEVOIT",
+      "iri": "https://levoit.es"
+    },
+    {
+      "brand": "LUCKMEEY",
+      "iri": "https://luckmeey.com"
+    },
+    {
+      "brand": "Modlily.com",
+      "iri": "https://www.modlily.com"
+    },
+    {
+      "brand": "Renogy",
+      "iri": "https://de.renogy.com"
+    },
+    {
+      "brand": "ACCS",
+      "iri": "https://scarletdarkness.com"
+    },
+    {
+      "brand": "Spongelle",
+      "iri": "https://www.spongelle.com"
+    },
+    {
+      "brand": "Creality",
+      "iri": "https://store.creality.com/de"
+    },
+    {
+      "brand": "Loewe",
+      "iri": "https://www.loewe.tv/loewe-newsletter"
+    },
+    {
+      "brand": "TicketNetwork",
+      "iri": "https://www.ticketnetwork.com/default.aspx"
+    },
+    {
+      "brand": "Ugg",
+      "iri": "https://www.ugg.com/uk"
+    },
+    {
+      "brand": "Alibaba",
+      "iri": "https://offer.alibaba.com/cps/sfetottg?bm=cps&src=saf"
+    },
+    {
+      "brand": "Anker",
+      "iri": "https://www.anker.com/de/appliances-deals"
+    },
+    {
+      "brand": "Neakasa",
+      "iri": "https://neakasa.com/discount/P2TENOFF?redirect=%2Fproducts%2Fneakasa-p2-pro-dog-grooming-kit-vacuum"
+    },
+    {
+      "brand": "REOLINK",
+      "iri": "https://reolink.com/lp/reolink-day"
+    },
+    {
+      "brand": "Vacbird",
+      "iri": "https://vacbird.com/pages/deal-page"
+    },
+    {
+      "brand": "Voghion",
+      "iri": "https://voghion.com/campaigns/10891"
+    },
+    {
+      "brand": "Temu",
+      "iri": "https://www.temu.com/de/kuiper/un1.html?subj=un-ph89&_p_jump_id=900&_x_vst_scene=adg&code=GERNEW30"
+    },
+    {
+      "brand": "Autel Energy",
+      "iri": "https://store.autelenergy.com"
+    },
+    {
+      "brand": "Magic Gram",
+      "iri": "https://www.sendmagicgram.com"
+    },
+    {
+      "brand": "Anker SOLIX",
+      "iri": "https://www.ankersolix.com/de"
+    },
+    {
+      "brand": "BannerBuzz Canada",
+      "iri": "https://www.bannerbuzz.ca/sneeze-guard-shields"
+    },
+    {
+      "brand": "Allegra K",
+      "iri": "https://www.allegra-k.com/pages/vip-rewards"
+    },
+    {
+      "brand": "Tommee Tippee",
+      "iri": "https://www.tommeetippee.com/en-gb/refer-a-friend"
+    },
+    {
+      "brand": "Beauty Forever Hair",
+      "iri": "https://www.beautyforever.com"
+    },
+    {
+      "brand": "The Body Shop",
+      "iri": "https://www.thebodyshop.com"
+    },
+    {
+      "brand": "Check My Body Health (US)",
+      "iri": "https://us.checkmybodyhealth.com/discount/CMBH10"
+    },
+    {
+      "brand": "Acanva",
+      "iri": "https://www.acanva.com/collections/sofas"
+    },
+    {
+      "brand": "Adultluxe",
+      "iri": "https://adultluxe.com/collections/the-rose-toy-collection"
+    },
+    {
+      "brand": "Alivape",
+      "iri": "https://www.alivape.com/products/smok-tfv12-cloud-beast-king-tank-6ml"
+    },
+    {
+      "brand": "Apemans",
+      "iri": "https://apemans.com/products/projector-apeman-lc650"
+    },
+    {
+      "brand": "Arylic",
+      "iri": "https://www.arylic.com/products/s50pro-wireless-preamplifier"
+    },
+    {
+      "brand": "Atomi",
+      "iri": "https://www.atomiscooters.com/collections/scooter-collection"
+    },
+    {
+      "brand": "Baleaf",
+      "iri": "https://www.baleaf.com/collections/best-sellers?utm_source=affiliate&utm_medium=awin&utm_campaign=bestsellers&utm_id=bestsellers&utm_term=paid&utm_content=code"
+    },
+    {
+      "brand": "Bazooka",
+      "iri": "https://bazooka.com/products/g3-party-bar"
+    },
+    {
+      "brand": "Bentgo",
+      "iri": "https://bentgo.com/collections/build-your-bentgo-bundle"
+    },
+    {
+      "brand": "Calmi",
+      "iri": "https://mycalmi.com/products/calmi-ring-the-original"
+    },
+    {
+      "brand": "Canfish",
+      "iri": "https://www.canfishcam.com/product/chasing-canfish-cf1-plus-live-underwater-fishing-camera"
+    },
+    {
+      "brand": "Cybercart",
+      "iri": "https://www.cybercart.com/products/7-5l-air-fryer-with-8-presets"
+    },
+    {
+      "brand": "Dazuma",
+      "iri": "https://dazuma.us/collections/best-sellers"
+    },
+    {
+      "brand": "Dessy",
+      "iri": "https://dessy.com/collections/in-stock-bridesmaid-dresses"
+    },
+    {
+      "brand": "Dyu",
+      "iri": "https://us.dyucycle.com/products/dyu-campx-foldable-electric-wagon"
+    },
+    {
+      "brand": "Eliseetmoi",
+      "iri": "https://www.eliseetmoi.com/collections/soldes"
+    },
+    {
+      "brand": "Emeet",
+      "iri": "https://emeet.com/products/webcam-s800"
+    },
+    {
+      "brand": "Epres",
+      "iri": "https://epres.com/products/bond-repair-concentrate-refill-pack"
+    },
+    {
+      "brand": "Evermill",
+      "iri": "https://evermill.com/collections/spices"
+    },
+    {
+      "brand": "Fembe",
+      "iri": "https://fembe.de/collections/sparpakete"
+    },
+    {
+      "brand": "Geberich",
+      "iri": "https://geberich.eu/collections/all"
+    },
+    {
+      "brand": "Genusswald",
+      "iri": "https://www.genusswald.de/products/savor-creations-geschenkbox-rund-um-truffel?utm_source=AWIN&utm_medium=Text&utm_campaign=Standard"
+    },
+    {
+      "brand": "Gthic",
+      "iri": "https://gthic.com/collections/rings"
+    },
+    {
+      "brand": "Gyroorboard",
+      "iri": "https://gyroorboard.com/collections/fat-tire-electric-bike"
+    },
+    {
+      "brand": "Hiboy",
+      "iri": "https://www.hiboy.com/products/hiboy-bk1-electric-balance-bike-for-kids"
+    },
+    {
+      "brand": "Infinitealoe",
+      "iri": "https://www.infinitealoe.shop/product-category/sets"
+    },
+    {
+      "brand": "Isinwheel",
+      "iri": "https://www.isinwheel.co.uk/products/isinwheel-h7pro-1200w-high-end-commuting-electric-scooter-with-seat"
+    },
+    {
+      "brand": "Jovs",
+      "iri": "https://jovs.com/products/jovs-venus-pro-2-hair-removal-device"
+    },
+    {
+      "brand": "Joybos",
+      "iri": "https://joybos.com/products/trash-can-3?variant=41550761492664"
+    },
+    {
+      "brand": "Joyin",
+      "iri": "https://joyin.com/collections/bulk-easter-eggs?utm_source=sas&utm_medium=affiliate&utm_campaign=25022602"
+    },
+    {
+      "brand": "Kustomz",
+      "iri": "https://kustomz.co/product-category/attitude-pal-baseball-cap"
+    },
+    {
+      "brand": "Linenstill",
+      "iri": "https://linenstill.com/collections/best-sellers"
+    },
+    {
+      "brand": "Lintico",
+      "iri": "https://linticoshop.com/collections/best-seller"
+    },
+    {
+      "brand": "Maxandlily",
+      "iri": "https://maxandlily.com/collections/all-bunk-beds"
+    },
+    {
+      "brand": "Mcgee",
+      "iri": "https://www.mcgeeandco.com/collections/the-monogram-studio"
+    },
+    {
+      "brand": "Naturium",
+      "iri": "https://naturium.com/collections/best-sellers"
+    },
+    {
+      "brand": "Neuroq",
+      "iri": "https://neuroq.com/products/memory-focus"
+    },
+    {
+      "brand": "Nomatic",
+      "iri": "https://www.nomatic.com/collections/aria"
+    },
+    {
+      "brand": "Non",
+      "iri": "https://us.non.world/products/mixed-6-pack-1"
+    },
+    {
+      "brand": "Nordxl",
+      "iri": "https://nordxl.nl/product-categorie/outlet"
+    },
+    {
+      "brand": "Oukitel",
+      "iri": "https://eu.oukitel.com/collections/portable-power-station"
+    },
+    {
+      "brand": "Oxva",
+      "iri": "https://store.oxva.com/products/oxva-xlim-go-kit"
+    },
+    {
+      "brand": "Patiowell",
+      "iri": "https://www.patiowell.com/products/14x7-metal-storage-shed-with-awning"
+    },
+    {
+      "brand": "Petlibro",
+      "iri": "https://de.petlibro.com/products/luma-intelligente-selbstreinigende-katzentoilette"
+    },
+    {
+      "brand": "Pharmacopia",
+      "iri": "https://pharmacopia.net/collections/tangerine-lip-balm"
+    },
+    {
+      "brand": "Phoozy",
+      "iri": "https://phoozy.com/collections/sale"
+    },
+    {
+      "brand": "Phymat",
+      "iri": "https://www.phymatlife.com/collections/infrared-heating-pad"
+    },
+    {
+      "brand": "Rackora",
+      "iri": "https://rackorapro.com/collections/shop"
+    },
+    {
+      "brand": "Reibii",
+      "iri": "https://reibii.com/collections/storage-shelves"
+    },
+    {
+      "brand": "Shelia",
+      "iri": "https://www.shelia.co.uk/collections/jackets-and-coats"
+    },
+    {
+      "brand": "Snailax",
+      "iri": "https://www.snailax.com/collections/new-release"
+    },
+    {
+      "brand": "Sonrei",
+      "iri": "https://www.sonreiskin.com/collections/sea-clearly"
+    },
+    {
+      "brand": "Splits59",
+      "iri": "https://www.splits59.com/collections/new-arrivals-1"
+    },
+    {
+      "brand": "Suunto",
+      "iri": "https://us.suunto.com/products/suunto-9-baro-black"
+    },
+    {
+      "brand": "Tenorshare",
+      "iri": "https://www.tenorshare.com/products/mac-data-recovery.html"
+    },
+    {
+      "brand": "Tranya",
+      "iri": "https://tranya.com/products/ls"
+    },
+    {
+      "brand": "Tropeaka",
+      "iri": "https://tropeaka.com.au/collections/best-sellers"
+    }
+  ]
+}
