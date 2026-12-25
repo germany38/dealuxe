@@ -861,7 +861,7 @@ pintrk('page');
     var footer = document.querySelector('.site-footer .wrap, body > footer');
     if (!footer || footer.querySelector('a[href="/about/"]')) return;
     var links = document.createElement('p');
-    links.innerHTML = '<a href="/guides/">Buying guides &amp; tools</a> · <a href="/about/">About &amp; editorial standards</a>';
+    links.innerHTML = '<a href="/about/">About &amp; editorial standards</a>';
     footer.appendChild(links);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addEditorialLinks);
