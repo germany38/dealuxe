@@ -9,3 +9,6 @@ node_modules/
 # Python bytecode caches (keep pull requests small)
 __pycache__/
 *.pyc
+
+# ConvertSocial resolve cache (local)
+.cache/

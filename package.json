@@ -1,5 +1,12 @@
 {
   "name": "dealux",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "convertsocial:check": "node scripts/convertsocial.mjs check",
+    "convertsocial:resolve": "node scripts/convertsocial.mjs resolve",
+    "convertsocial:journal": "node scripts/convertsocial.mjs journal --limit 100",
+    "convertsocial:articles": "node scripts/convertsocial-articles.mjs",
+    "convertsocial:lint": "node scripts/convertsocial-lint.mjs"
+  }
 }
