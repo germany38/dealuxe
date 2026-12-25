@@ -12,3 +12,8 @@ __pycache__/
 
 # ConvertSocial resolve cache (local)
 .cache/
+
+# GitHub only serves .github/workflows (CI); anything else that ends up under
+# .github/ is an accidental copy of the site and would bloat every clone/pull.
+.github/*
+!.github/workflows/
