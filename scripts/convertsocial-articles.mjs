@@ -3,6 +3,13 @@
 // no Awin fallback, no other merchant links. Brand -> deeplink comes exclusively
 // from .cache/convertsocial-links.json entries with resolved === true.
 //
+// Two brand sources are supported:
+//   1. BRANDS below — matched against the resolved cache by store domain, so the
+//      brand name has to appear in the shop's domain.
+//   2. data/convertsocial-brands.json — explicit {brand, iri} pairs, for stores
+//      whose domain does not contain the brand name (e.g. "FLEXTAIL" on
+//      flextail.com, "Momcozy" on uk.momcozy.com).
+//
 // Usage: node scripts/convertsocial-articles.mjs [--force]
 // Every generated page carries <meta name="affiliate-source" content="convertsocial">
 // and a matching HTML comment; scripts/convertsocial-lint.mjs enforces that those
@@ -17,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE_FILE = path.join(ROOT, '.cache', 'convertsocial-links.json');
 const MANIFEST_FILE = path.join(ROOT, '.cache', 'convertsocial-articles.json');
+const BRAND_PAIRS_FILE = path.join(ROOT, 'data', 'convertsocial-brands.json');
 const JOURNAL_DIR = path.join(ROOT, 'journal');
 const SITE = 'https://dealuxapp.com';
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -114,6 +122,39 @@ function matchBrands(resolved) {
     matches.set(brand, { iri: hit, deeplink: resolved.get(hit) });
   }
   return matches;
+}
+
+// Explicit {brand, iri} pairs from data/convertsocial-brands.json. A store's domain
+// does not always contain its brand name ("FLEXTAIL" on flextail.com, "Momcozy" on
+// uk.momcozy.com), so these are matched by exact destination URL instead of by domain.
+function matchBrandPairs(resolved) {
+  const matches = new Map(); // brand -> { iri, deeplink }
+  let doc;
+  try {
+    doc = JSON.parse(fs.readFileSync(BRAND_PAIRS_FILE, 'utf8'));
+  } catch {
+    console.log(`SKIP ${path.relative(ROOT, BRAND_PAIRS_FILE)}: unreadable (no explicit brand pairs)`);
+    return matches;
+  }
+  for (const entry of doc.brands || []) {
+    const brand = String(entry?.brand || '').trim();
+    const iri = String(entry?.iri || '').replace(/\/$/, '');
+    if (!brand || !iri) continue;
+    const deeplink = resolved.get(iri);
+    if (!deeplink) {
+      console.log(`SKIP ${brand}: no resolved ConvertSocial deeplink in cache for ${iri}`);
+      continue;
+    }
+    matches.set(brand, { iri, deeplink });
+  }
+  return matches;
+}
+
+// The deeplink already embedded in a generated page, so a kept (not regenerated)
+// article keeps reporting the link it actually carries.
+function deeplinkIn(html) {
+  const m = html.match(/href="(https:\/\/[^"]*(?:whoozy\.co|convertsocial\.net)\/[^"]*)"/i);
+  return m ? unesc(m[1]) : '';
 }
 
 function productName(iri) {
@@ -253,6 +294,7 @@ async function main() {
   const force = process.argv.includes('--force');
   const resolved = loadResolved();
   const matches = matchBrands(resolved);
+  for (const [brand, entry] of matchBrandPairs(resolved)) matches.set(brand, entry);
   const manifest = [];
   let created = 0;
   for (const [brand, { iri, deeplink }] of matches) {
@@ -260,13 +302,17 @@ async function main() {
     const dir = path.join(JOURNAL_DIR, artSlug);
     const file = path.join(dir, 'index.html');
     if (fs.existsSync(file) && !force) {
+      // Keep the page as it is and keep reporting the deeplink it actually carries,
+      // so the manifest and the lint always agree with what is on disk.
+      const existing = deeplinkIn(fs.readFileSync(file, 'utf8'));
       console.log(`KEEP ${artSlug} (already generated; use --force to regenerate)`);
-    } else {
-      fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(file, html);
-      created += 1;
-      console.log(`WROTE /journal/${artSlug}/ [${brand}]`);
+      manifest.push({ slug: artSlug, brand, iri, deeplink: existing || deeplink });
+      continue;
     }
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(file, html);
+    created += 1;
+    console.log(`WROTE /journal/${artSlug}/ [${brand}]`);
     manifest.push({ slug: artSlug, brand, iri, deeplink });
   }
   fs.writeFileSync(MANIFEST_FILE, JSON.stringify({
