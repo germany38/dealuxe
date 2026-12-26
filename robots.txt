@@ -11,7 +11,32 @@ Disallow: /db/
 Disallow: /netlify/
 Disallow: /functions/
 Disallow: /edge-functions/
+Disallow: /cdn-cgi/
 Disallow: /*.csv$
 Disallow: /products.txt
+
+# AI training crawlers are not welcome: they crawl heavily and send no readers.
+# (AI *search* crawlers below stay allowed on purpose — they are different bots.)
+User-agent: GPTBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+# AI search and assistant crawlers may read public pages.
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
 
 Sitemap: https://dealuxapp.com/sitemap-index.xml

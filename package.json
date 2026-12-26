@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "sitemaps": "node scripts/build-sitemaps.mjs",
     "convertsocial:check": "node scripts/convertsocial.mjs check",
     "convertsocial:resolve": "node scripts/convertsocial.mjs resolve",
     "convertsocial:journal": "node scripts/convertsocial.mjs journal --limit 100",
