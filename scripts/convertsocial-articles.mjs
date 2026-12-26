@@ -246,9 +246,9 @@ function page({ brand, iri, deeplink }) {
 <meta name="twitter:description" content="${escAttr(description)}">
 <script type="application/ld+json">${ld}</script>
 <link rel="icon" href="/favicon.ico">
-<link rel="stylesheet" href="/assets/dealux.css">
-<link rel="stylesheet" href="/assets/site.css?v=20261012b">
-<script src="/assets/app.js?v=20261012c" defer></script>
+<link rel="stylesheet" href="/assets/dealux.css?v=20261226a">
+<link rel="stylesheet" href="/assets/site.css?v=20261226a">
+<script src="/assets/app.js?v=20261226a" defer></script>
 </head>
 <body data-page="">
 <header class="site-header">

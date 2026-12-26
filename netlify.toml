@@ -25,11 +25,88 @@
   status = 404
   force = true
 
-# Always revalidate the shared site script/stylesheet so new deploys show up immediately.
+# Immutable assets: fingerprinted JS/CSS chunks under /assets/ never change, so they
+# can be cached for a year. The overrides below re-enable shorter caching for the few
+# stable filenames that live in the same folder (later rules win over the rule above).
 [[headers]]
   for = "/assets/*"
   [headers.values]
-    Cache-Control = "public, max-age=0, must-revalidate"
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Stable-named assets: cached for a week; every HTML page references them with a
+# ?v=YYYYMMDDx version parameter, so new deploys are picked up immediately.
+[[headers]]
+  for = "/assets/app.js"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/assets/dealux.css"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/assets/site.css"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/assets/awin-product.mjs"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/assets/cost-calculator.js"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/assets/videos.js"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/assets/free-offers.css"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/assets/travel.css"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/assets/dealux-logo.png"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/assets/dealux-logo-160.png"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/assets/partners/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/assets/share/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# Data files feed the pages; they are not pages themselves. They change only when a
+# data import is deployed, so a short TTL keeps prices fresh without re-fetching
+# multi-megabyte shards on every view. Cloudflare edge-caches these too (see _headers).
+[[headers]]
+  for = "/data/*"
+  [headers.values]
+    Cache-Control = "public, max-age=900, stale-while-revalidate=3600"
+    X-Robots-Tag = "noindex"
+
+# The service worker is security-critical and must never be cached: it was hijacked
+# once already, so any fix has to reach browsers immediately.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-store"
+
+# The shared product shell at /shop/product/ is a template, not a page. Server-side
+# rendering gives every real product its own canonical URL; the bare shell is a
+# duplicate-content magnet for crawlers (it used to absorb ~275k requests a day).
+[[headers]]
+  for = "/shop/product/"
+  [headers.values]
+    X-Robots-Tag = "noindex, follow"
 
 # Cloudflare-only publish folder (see wrangler.toml); not part of the Netlify site.
 [[redirects]]
