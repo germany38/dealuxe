@@ -109,7 +109,70 @@
 })();
 
 // Google Analytics (gtag.js). Loaded from the shared script so every page is measured.
-(function(){var id='G-FDZM02YJ3Q',s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',id);})();
+// Initialisation is guarded (once per page) and deferred until speculative
+// prerendering has finished, so Cloudflare Speed Brain / Speculation Rules
+// prefetches and prerenders don't count phantom page views.
+(function(){var id='G-FDZM02YJ3Q';function start(){if(window.__dealuxGaLoaded)return;window.__dealuxGaLoaded=1;var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',id);}
+if(document.prerendering){document.addEventListener('prerenderingchange',start,{once:true});}else{start();}})();
+
+// ---- Affiliate click tracking ----
+// One GA4 affiliate_click event per outbound affiliate click, with the affiliate
+// network, destination domain, product identifier (on product pages) and the
+// originating page path. No personal information is collected. Identical clicks
+// inside a 2-second window are de-duplicated so double taps don't double count.
+(function () {
+  var NETWORKS = [
+    ['awin', /^(?:www\.)?(?:awin1|awin2)\.com$/],
+    ['impact', /(?:^|\.)((?:sjv|pxf)\.io|impact(?:radius)?-go\.com|impactcdn\.com|impact\.com)$/],
+    ['admitad', /(^|\.)twnfz\.com$/],
+    ['temu', /(^|\.)temu\.to$/],
+    ['gumroad', /(^|\.)gumroad\.com$/],
+    ['travelpayouts', /(?:^|\.)(?:travelpayouts\.com|tp\.media)$/],
+    ['mercor', /(^|\.)t\.mercor\.com$/],
+    ['cj', /(?:^|\.)(?:cj\.com|jdoqocy\.com|kqzyfj\.com|qksrv\.net|tkqlhce\.com|anrdoezrs\.net)$/],
+    ['shareasale', /(?:^|\.)(?:shareasale\.com|sha-sa\.com)$/],
+    ['partnerize', /(?:^|\.)prf\.hn$/],
+    ['amazon', /(?:^|\.)(?:amzn\.to|amazon\.[a-z.]+)$/],
+    ['ebay', /(^|\.)ebay\.[a-z.]+$/],
+    ['skimlinks', /(?:^|\.)(?:skimresources\.com|go\.skim\.com)$/],
+    ['convertsocial', /(?:^|\.)(?:convertsocial\.com|shopfest\.[a-z]+)$/],
+  ];
+  var last = {};
+  function networkOf(host) {
+    for (var i = 0; i < NETWORKS.length; i++) if (NETWORKS[i][1].test(host)) return NETWORKS[i][0];
+    return 'other';
+  }
+  function track(href) {
+    if (typeof window.gtag !== 'function') return;
+    var now = Date.now();
+    if (last[href] && now - last[href] < 2000) return;
+    last[href] = now;
+    var dest;
+    try { dest = new URL(href, location.href); } catch (e) { return; }
+    var product = '';
+    var m = location.pathname.match(/^\/shop\/([^\/]+)\/?$/);
+    if (m && m[1] !== 'product') product = decodeURIComponent(m[1]);
+    gtag('event', 'affiliate_click', {
+      affiliate_network: networkOf(dest.hostname),
+      destination_domain: dest.hostname,
+      product_id: product,
+      page_path: location.pathname,
+      link_url: dest.origin + dest.pathname,
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target;
+    while (el && el.nodeType === 1 && el.tagName !== 'A') el = el.parentNode;
+    if (!el || el.nodeType !== 1) return;
+    var href = el.getAttribute('href') || '';
+    if (!href || /^(?:javascript|mailto|tel):/i.test(href)) return;
+    var dest;
+    try { dest = new URL(href, location.href); } catch (err) { return; }
+    if (dest.origin === location.origin) return;
+    var rel = el.getAttribute('rel') || '';
+    if (/\bsponsored\b/.test(rel) || networkOf(dest.hostname) !== 'other') track(href);
+  }, true);
+})();
 
 // Pinterest Tag (base code). Loaded from the shared script so every page can be
 // used for conversion tracking and retargeting audiences.
@@ -423,12 +486,38 @@ pintrk('page');
     var pathSlug = location.pathname.match(/^\/shop\/([^\/]+)\/?$/);
     var slug = params.get('p') || (pathSlug && pathSlug[1] !== 'product' ? decodeURIComponent(pathSlug[1]) : '');
     var name = titleCase(slug) || 'Product not found';
+    var link = $('[data-product-link]');
+    var record = [];
+    var ssrRecord = null;
+    try { ssrRecord = JSON.parse(($('[data-ssr-product]') || {}).textContent || 'null') || null; } catch (e) { ssrRecord = null; }
+    if (ssrRecord) {
+      // Server-rendered page: the HTML already carries the title, price, image,
+      // description, buy link and brand CTA, so skip every data fetch (the
+      // shards and brand-shop.json used to be re-downloaded on every view).
+      record = ssrRecord;
+      if (record[1]) { link.setAttribute('data-value', record[1]); link.setAttribute('data-currency', record[2] || 'USD'); }
+      if (!record[5]) {
+        // No stored product link: fall back to the brand's own affiliate link.
+        loadBrands().then(function (brands) {
+          var key = slugify(record[3] || '');
+          var brand = brands.filter(function (b) { return b.slug && (b.slug === key || slug === b.slug || slug.indexOf(b.slug + '-') === 0); })[0];
+          if (brand) {
+            if (!record[3]) $('[data-product-brand]').textContent = 'by ' + brand.name;
+            link.href = brand.link;
+            link.textContent = 'Shop at ' + brand.name + ' →';
+          } else {
+            link.href = '/brands/';
+            link.removeAttribute('target');
+            link.textContent = 'Browse our brands →';
+          }
+          link.classList.remove('hidden');
+        });
+      }
+    } else {
     document.title = name + ' — Dealux';
     $('[data-product-name]').textContent = name;
     $('[data-product] img[data-img-slug]').setAttribute('data-img-slug', slug);
     fillImages($('[data-product]'));
-    var link = $('[data-product-link]');
-    var record = [];
     detailsFor(slug, true).then(function (d) {
       record = d;
       if (d[0]) { $('[data-product-name]').textContent = d[0]; document.title = d[0] + ' — Dealux'; }
@@ -467,6 +556,7 @@ pintrk('page');
           '<a class="btn btn-gold" href="/exclusive/?category=' + encodeURIComponent(entry[1]) + '">Get the ' + esc(entry[2]) + ' PDF →</a>');
       });
     });
+    }
   }
 
   // ---- Brand directory: filter the pre-rendered list ----

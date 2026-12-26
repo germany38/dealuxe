@@ -90,9 +90,15 @@ export async function onRequestGet(context) {
   if (url.pathname.endsWith('/')) return Response.redirect(`${url.origin}/shop/${encodeURIComponent(slug)}`, 301);
 
   const bucket = shardOf(slug);
-  // The awin overlay holds every merchant feed's products (Fashion Nova included), whatever the slug prefix.
-  const overlay = await asset(env, request, `/data/awin/${bucket}.json`);
+  // Check the newest import layer first (data/awin2), then the older awin overlay,
+  // then the legacy img shards — the same order the browser uses (assets/app.js).
+  // Skipping awin2 here used to 404 ~73,600 products that only exist in that layer.
+  const [overlay, recent] = await Promise.all([
+    asset(env, request, `/data/awin2/${bucket}.json`),
+    asset(env, request, `/data/awin/${bucket}.json`),
+  ]);
   let record = overlay && pick(overlay, slug);
+  if (!record) record = recent && pick(recent, slug);
   if (!record) {
     const shard = await asset(env, request, `/data/img/${bucket}.json`);
     record = shard && pick(shard, slug);
@@ -101,9 +107,10 @@ export async function onRequestGet(context) {
   const [name, price, currency, brand, image, link, description, details] = record;
 
   const brandSlug = details?.brand_slug || (brand ? slugify(brand) : '');
-  const [, brandList] = await Promise.all([
+  const [, brandList, brandShop] = await Promise.all([
     template ? null : asset(env, request, '/shop/product/').then((t) => (template = t)),
     brandSlug ? asset(env, request, `/data/list/brand-${brandSlug}.json`) : null,
+    asset(env, request, '/data/brand-shop.json'),
   ]);
   if (!template) return context.next();
 
@@ -142,13 +149,30 @@ export async function onRequestGet(context) {
     `</nav>`;
   const relatedHtml = related.length
     ? `\n<section class="product-related" style="clear:both;margin:32px 0">\n  <h2>More from ${esc(brand)}</h2>\n  <ul>` +
-      related.map((s) => `<li><a href="/shop/${encodeURIComponent(s)}">${esc(titleCase(s))}</a></li>`).join('') +
-      `</ul>\n  <p><a class="btn" href="${brandUrl}">See all ${esc(brand)} products →</a></p>\n</section>`
+        related.map((s) => `<li><a href="/shop/${encodeURIComponent(s)}">${esc(titleCase(s))}</a></li>`).join('') +
+        `</ul>\n  <p><a class="btn" href="${brandUrl}">See all ${esc(brand)} products →</a></p>\n</section>`
     : '';
 
+  // Server-render the brand CTA (Journal guide → affiliate link → Exclusive PDF)
+  // and hand the client the full product record, so the browser never has to
+  // re-download the ~1.5 MB data shards or 448 KB brand-shop.json for this page.
+  const shopEntry = brandShop ? pick(brandShop, brandSlug) : null;
+  let ctaHtml = '';
+  if (shopEntry) {
+    if (shopEntry[0]) ctaHtml += `\n<a class="btn btn-dark" href="/journal/${encodeURIComponent(shopEntry[0])}/">Read our ${esc(brand || 'the brand')} guide →</a>`;
+    if (shopEntry[3]) ctaHtml += `\n<a class="btn btn-gold" href="${esc(shopEntry[3])}" target="_blank" rel="sponsored nofollow noopener">Visit ${esc(brand || 'the brand')} →</a>`;
+    if (shopEntry[1]) ctaHtml += `\n<a class="btn btn-gold" href="/exclusive/?category=${encodeURIComponent(shopEntry[1])}">Get the ${esc(shopEntry[2] || 'Exclusive')} PDF →</a>`;
+    if (ctaHtml) ctaHtml = `<div class="dx-brand-cta dx-cta-top" style="margin:16px 0">` + ctaHtml + `\n</div>`;
+  }
+  const payload = JSON.stringify([name, price || '', currency || '', brand || '', image || '', link || '', description || '', shopEntry || []])
+    .replace(/</g, '\\u003c');
+  const ssrData = `<script type="application/json" data-ssr-product>${payload}</script>`;
   let html = template
     .replace(/<title>.*?<\/title>/, () => `<title>${esc(name + byBrand)} — Dealux</title>`)
     .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${esc(desc)}">`)
+    // The shell is a noindex template; a real product page is indexable, so drop the
+    // template's robots tag before the canonical replace injects the indexable one.
+    .replace(/<meta name="robots" content="[^"]*">/, '')
     .replace(/<link rel="canonical" href="[^"]*">/, () => head)
     .replace('<a class="muted" href="/shop/">← Back to shop</a>', () => crumbNav)
     .replace('<img data-img-slug=""', () => `<img data-img-slug="${esc(slug)}"${image ? ` src="${esc(image)}"` : ''}`)
@@ -158,9 +182,9 @@ export async function onRequestGet(context) {
       '<p class="muted" data-product-brand></p>',
       () =>
         `<p class="muted" data-product-brand>${esc([priceText, brand && `by ${brand}`].filter(Boolean).join(' · '))}</p>` +
-        (description ? `\n  <p class="product-description">${esc(description)}</p>` : '') + awinDetails(details, currency),
+        (description ? `\n  <p class="product-description">${esc(description)}</p>` : '') + awinDetails(details, currency) + ctaHtml,
     )
-    .replace('</main>', () => `${relatedHtml}\n</main>`);
+    .replace('</main>', () => `${relatedHtml}\n${ssrData}\n</main>`);
   if (link) html = html.replace('<a class="btn btn-gold hidden" data-product-link', () => `<a class="btn btn-gold" href="${esc(link)}" data-product-link`);
 
   return new Response(html, {
