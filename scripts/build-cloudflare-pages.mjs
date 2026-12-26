@@ -14,8 +14,15 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+
+// Keep the sitemaps in sync with the deployed data: validated against the same
+// shards the product renderer reads, so broken URLs never reach search engines.
+const sitemaps = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'build-sitemaps.mjs')], { stdio: 'inherit' });
+if (sitemaps.status) process.exit(sitemaps.status);
+
 const OUT = path.join(ROOT, '.cloudflare-pages');
 // Set the Cloudflare build environment variable CF_PAGES_PLAN=paid after upgrading. The paid plan
 // allows 100,000 files per deploy, so every section is published as static files: static requests
@@ -107,6 +114,11 @@ const routes = {
   exclude: [
     '/ads/', '/ads/page/*',
     '/shop/', '/shop/brand/*', '/shop/department/*', '/shop/type/*',
+    // The shared product shell is a static template, not a page: excluding it keeps
+    // crawlers and prefetches (it used to draw ~275k requests a day) from burning
+    // Function invocations. Legacy /shop/product/?p=<slug> URLs then render the
+    // product client-side instead of via SSR — the shell's own script handles that.
+    '/shop/product', '/shop/product/', '/shop/product/*',
     '/tickets/', '/tickets/show/*',
     '/exclusive/', '/exclusive/previews/*', '/exclusive/success/*',
     '/exclusive/exclusive.css', '/exclusive/exclusive.js', '/exclusive/success.js',

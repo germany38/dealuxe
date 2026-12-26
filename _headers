@@ -1,4 +1,50 @@
-# Data files feed the pages; they are not pages themselves.
+# Data files feed the pages; they are not pages themselves. They change only when a
+# data import is deployed, so a short TTL keeps prices fresh without clients
+# re-fetching multi-megabyte shards on every view.
 /data/*
   X-Robots-Tag: noindex
+  Cache-Control: public, max-age=900, stale-while-revalidate=3600
 
+# Immutable assets: fingerprinted JS/CSS chunks under /assets/ never change, so they
+# can be cached for a year. The overrides below re-enable shorter caching for the few
+# stable filenames that live in the same folder (later rules win over the rule above).
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Stable-named assets: cached for a week; every HTML page references them with a
+# ?v=YYYYMMDDx version parameter, so new deploys are picked up immediately.
+/assets/app.js
+  Cache-Control: public, max-age=604800
+/assets/dealux.css
+  Cache-Control: public, max-age=604800
+/assets/site.css
+  Cache-Control: public, max-age=604800
+/assets/awin-product.mjs
+  Cache-Control: public, max-age=604800
+/assets/cost-calculator.js
+  Cache-Control: public, max-age=604800
+/assets/videos.js
+  Cache-Control: public, max-age=604800
+/assets/free-offers.css
+  Cache-Control: public, max-age=604800
+/assets/travel.css
+  Cache-Control: public, max-age=604800
+/assets/dealux-logo.png
+  Cache-Control: public, max-age=604800
+/assets/dealux-logo-160.png
+  Cache-Control: public, max-age=604800
+/assets/partners/*
+  Cache-Control: public, max-age=604800
+/assets/share/*
+  Cache-Control: public, max-age=604800
+
+# The service worker is security-critical and must never be cached: it was hijacked
+# once already, so any fix has to reach browsers immediately.
+/sw.js
+  Cache-Control: no-store
+
+# The shared product shell at /shop/product/ is a template, not a page. Server-side
+# rendering gives every real product its own canonical URL; the bare shell is a
+# duplicate-content magnet for crawlers.
+/shop/product/
+  X-Robots-Tag: noindex, follow
